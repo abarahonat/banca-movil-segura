@@ -224,20 +224,38 @@ jobs:
         run: |
           docker build -q --target segura -t atitlan/api-banca:segura servicios/api-banca
           docker build -q -t atitlan/monitor:lab servicios/monitor
-          docker pull -q owasp/modsecurity-crs:nginx-alpine && docker pull -q quay.io/keycloak/keycloak:26.8.2
-          for i in python:3.12-slim owasp/modsecurity-crs:nginx-alpine quay.io/keycloak/keycloak:26.8.2; do
+          docker compose config --images | grep -v '^atitlan/' | xargs -n1 docker pull -q
+          docker pull -q python:3.12-slim
+          for i in python:3.12-slim $(docker compose config --images | grep -v '^atitlan/'); do
             echo "Digest de $i: $(docker inspect --format '{{index .RepoDigests 0}}' $i)"; done
           docker inspect --format 'api-banca: Usuario={{.Config.User}} Cmd={{.Config.Cmd}}' atitlan/api-banca:segura
+        env: { KC_ADMIN_PASSWORD: "no-usado" }
       - name: Escaneo (CRITICAL con corrección = BLOQUEO; HIGH = advertencia)
+        env: { KC_ADMIN_PASSWORD: "no-usado" }
         run: |
           estado=0
-          for img in atitlan/api-banca:segura atitlan/monitor:lab owasp/modsecurity-crs:nginx-alpine quay.io/keycloak/keycloak:26.8.2; do
-            echo "==================== $img"
-            trivy image --quiet --scanners vuln,secret --format table --severity CRITICAL,HIGH $img | tail -n +1 | head -60
+          for img in atitlan/api-banca:segura atitlan/monitor:lab $(docker compose config --images | grep -v '^atitlan/'); do
+            trivy image --quiet --scanners vuln,secret --format json -o /tmp/t.json $img
+            python3 - "$img" <<'PY'
+          import json, sys, collections
+          d = json.load(open("/tmp/t.json"))
+          c, f, pk = collections.Counter(), collections.Counter(), collections.Counter()
+          for r in d.get("Results", []):
+              for v in r.get("Vulnerabilities") or []:
+                  c[v["Severity"]] += 1
+                  if v.get("FixedVersion"): f[v["Severity"]] += 1
+                  if v["Severity"] in ("CRITICAL", "HIGH"): pk[(r.get("Class"), v["PkgName"])] += 1
+              if r.get("Secrets"): print("  secretos:", len(r["Secrets"]))
+          sev = ["CRITICAL", "HIGH", "MEDIUM", "LOW"]
+          print(f"{sys.argv[1]:55} " + "  ".join(f"{s}={c[s]} (con corrección {f[s]})" for s in sev[:2]) + f"  MEDIUM={c['MEDIUM']}  LOW={c['LOW']}")
+          for (cl, n), k in pk.most_common(6):
+              print(f"      {cl:10} {n:28} x{k}")
+          PY
             case $img in atitlan/*)
               trivy image --quiet --severity CRITICAL --ignore-unfixed --exit-code 1 --format table $img > /dev/null || estado=1;;
             esac
           done
+          echo "Compuerta de imágenes: $([ $estado = 0 ] && echo APROBADO || echo BLOQUEADO) (CRITICAL con corrección en imágenes propias)"
           exit $estado
 
   politicas:
