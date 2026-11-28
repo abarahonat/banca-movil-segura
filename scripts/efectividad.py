@@ -130,6 +130,11 @@ def main():
          f"{sum(1 for c in CASOS['borde'].values() if c['capa'] != 'borde' and c['bloqueado'] is not None)} casos de capas idp y backend"),
         ("Pruebas automatizadas sin fallos", bool(JUNIT) and all(JUNIT.values()), f"{sum(JUNIT.values())}/{len(JUNIT)}"),
     ]
+    puertas = json.loads(os.environ.get("PUERTAS", "{}") or "{}")
+    if puertas:
+        ok = {k: v.get("result") for k, v in puertas.items()}
+        criterios.append(("Todas las puertas del pipeline aprobadas", all(v == "success" for v in ok.values()),
+                          ", ".join(f"{k}={v}" for k, v in ok.items())))
     print("\n================ ACTA DE VALIDACIÓN TÉCNICA ================")
     for n, ok, det in criterios:
         print(f"[{'CUMPLE' if ok else 'NO CUMPLE':9}] {n} ({det})")
