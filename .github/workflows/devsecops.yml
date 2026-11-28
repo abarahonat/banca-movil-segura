@@ -294,8 +294,8 @@ jobs:
       - name: Checkov · arquitectura objetivo v2.0 (BLOQUEANTE para hard-fail-on)
         run: |
           mkdir -p resultados
-          checkov -d infra/lab_inseguro --framework terraform --quiet --soft-fail -o json > resultados/checkov-lab.json || true
-          checkov -d infra/terraform --framework terraform --quiet --soft-fail -o json > resultados/checkov-tf.json || true
+          checkov -d infra/lab_inseguro --framework terraform --soft-fail -o json > resultados/checkov-lab.json || true
+          checkov -d infra/terraform --framework terraform --soft-fail -o json > resultados/checkov-tf.json || true
           checkov -d infra/terraform --config-file security/checkov.yaml --compact
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

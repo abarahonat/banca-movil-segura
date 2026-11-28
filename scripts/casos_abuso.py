@@ -31,7 +31,7 @@ def caso(cid, nombre, ref, capa, bloqueado, detalle):
 
 def flujo(fid, nombre, exito, detalle):
     flujos.append({"id": fid, "flujo": nombre, "exito": exito, "detalle": detalle})
-    print(f"{fid:6} {'CORRECTO' if exito else 'FALLIDO':9} {nombre} — {detalle}")
+    print(f"{fid:6} {'NO APLICA' if exito is None else 'CORRECTO' if exito else 'FALLIDO':9} {nombre} — {detalle}")
 
 
 def codigo(r):
@@ -147,7 +147,7 @@ def main():
     t = lc.canjear(s3, cod, None)
     caso("CA-05b", "Canje del código sin code_verifier (código interceptado)", "RFC 7636 §4.6", "idp", t.status_code != 200,
          f"HTTP {t.status_code} {t.json().get('error_description', t.json().get('error', ''))[:50] if t.headers.get('content-type', '').startswith('application/json') else ''}")
-    t = s.post(f"{lc.REALM}/token", data={"grant_type": "password", "client_id": lc.CLIENTE, "username": "ana", "password": lc.CLAVES["ana"]})
+    t = s.post(f"{lc.REALM}/token", data={"grant_type": "password", "client_id": lc.CLIENTE, "username": "bruno", "password": lc.CLAVES["bruno"]})
     caso("CA-05c", "Flujo de contraseña directo (ROPC) desde un cliente no confiable", "RFC 9700 §2.4", "idp", t.status_code != 200,
          f"HTTP {t.status_code} {t.text[:50]!r}")
 
