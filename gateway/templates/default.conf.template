@@ -2,7 +2,7 @@
 server_tokens off;
 more_clear_headers Server;
 
-limit_req_zone $binary_remote_addr zone=autenticacion:10m rate=30r/m;
+limit_req_zone $binary_remote_addr zone=autenticacion:10m rate=${LOGIN_TASA};
 limit_req_zone $binary_remote_addr zone=api:10m rate=20r/s;
 limit_req_status 429;
 limit_conn_zone $binary_remote_addr zone=conexiones:10m;
@@ -56,11 +56,11 @@ server {
 
     # Proveedor de identidad: solo los endpoints OIDC públicos que la app necesita.
     location ~ ^/realms/atitlan/(protocol/openid-connect/(auth|token|certs|logout|userinfo)|\.well-known/openid-configuration)$ {
-        limit_req zone=autenticacion burst=30 nodelay;
+        limit_req zone=autenticacion burst=${LOGIN_RAFAGA} nodelay;
         proxy_pass http://identidad;
     }
     location ~ ^/realms/atitlan/login-actions/ {
-        limit_req zone=autenticacion burst=30 nodelay;
+        limit_req zone=autenticacion burst=${LOGIN_RAFAGA} nodelay;
         proxy_pass http://identidad;
     }
     location ^~ /resources/ { proxy_pass http://identidad; }

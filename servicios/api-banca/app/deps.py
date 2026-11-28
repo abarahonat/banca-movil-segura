@@ -36,7 +36,7 @@ def usuario_actual(request: Request, cred: HTTPAuthorizationCredentials | None =
         raise no_auth
     try:
         claims = request.app.state.validador.validar(cred.credentials)
-    except (jwt.InvalidTokenError, ValueError) as e:
+    except (jwt.PyJWTError, ValueError) as e:   # incluye PyJWKClientError (kid ausente o desconocido en el JWKS)
         registrar(s.eventos_path, "token_invalido", motivo=type(e).__name__, ip=request.client.host if request.client else None)
         raise no_auth
     nombre = claims.get("preferred_username", "")

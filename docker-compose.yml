@@ -1,5 +1,5 @@
 # Laboratorio de Banca Atitlán: gateway (WAF) → api-banca / Keycloak; monitor (SIEM) lee los registros.
-# Variables: API_TARGET=segura|lab  WAF_MODO=On|DetectionOnly  REALM_FILE  LIMITE_MFA (línea base v1.0 vs v2.0)
+# Variables: API_TARGET=segura|lab  WAF_MODO=On|DetectionOnly  REALM_FILE  LIMITE_MFA  LOGIN_TASA/LOGIN_RAFAGA (v1.0 vs v2.0)
 name: atitlan
 
 services:
@@ -48,6 +48,8 @@ services:
       BACKEND: http://api-banca:8000
       SERVER_NAME: localhost
       SSL_PUBLIC_PORT: "8443"
+      LOGIN_TASA: ${LOGIN_TASA:-30r/m}
+      LOGIN_RAFAGA: ${LOGIN_RAFAGA:-30}
       SSL_CERT_FILE: /etc/nginx/lab/servidor.crt
       SSL_CERT_KEY_FILE: /etc/nginx/lab/servidor.key
       MODSEC_RULE_ENGINE: ${WAF_MODO:-On}

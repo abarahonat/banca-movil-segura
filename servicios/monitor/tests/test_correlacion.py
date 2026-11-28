@@ -29,3 +29,9 @@ def test_enumeracion_y_exfiltracion():
     gw = [{"ts": _t(9), "uri": "/v1/cuentas/1/movimientos?tamano=100000", "status": 422, "remote_addr": "10.0.0.9"}]
     ids = sorted(x["regla"] for x in correlacionar({"api": api, "gateway": gw}, REGLAS))
     assert ids == ["R-02", "R-04"]
+
+
+def test_rafaga_continua_genera_una_sola_alerta():
+    gw = [{"ts": f"2026-11-28T10:00:{i:02d}Z", "status": 403, "remote_addr": "10.0.0.9", "uri": "/v1/x"} for i in range(40)]
+    a = correlacionar({"gateway": gw}, REGLAS)
+    assert len(a) == 1 and a[0]["regla"] == "R-03" and a[0]["eventos"] == 40

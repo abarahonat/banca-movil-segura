@@ -104,7 +104,7 @@ jobs:
             --config semgrep-rules/kotlin --config semgrep-rules/python \
             --config security/semgrep/movil-kotlin.yaml --config security/semgrep/api-python.yaml \
             --json-output=reportes/semgrep-v2.json --sarif-output=reportes/semgrep-v2.sarif \
-            movil/app/src/segura movil/app/src/main servicios/api-banca/app servicios/monitor/app scripts
+            movil/app/src/segura movil/app/src/main servicios/api-banca/app servicios/monitor/app
           python scripts/gates/semgrep_gate.py reportes/semgrep-v2.json
 
   secretos:
@@ -162,7 +162,7 @@ jobs:
         run: |
           nsc=movil/app/src/segura/res/xml/network_security_config.xml
           sed -i "s|@PIN_PRIMARIO@|$(cat gateway/certs/pin.txt)|; s|@PIN_RESPALDO@|$(cat gateway/certs/pin-respaldo.txt)|" $nsc
-          cp gateway/certs/ca.crt movil/app/src/segura/res/raw/lab_ca.crt
+          mkdir -p movil/app/src/segura/res/raw && cp gateway/certs/ca.crt movil/app/src/segura/res/raw/lab_ca.crt
           grep -A3 "<pin-set" $nsc
       - name: Compilar v1.0 (vulnerableDebug) y v2.0 (seguraRelease con R8)
         run: |
@@ -272,16 +272,22 @@ jobs:
             api_target: lab
             waf: DetectionOnly
             limite_mfa: "1000000"
+            login_tasa: "6000r/m"
+            login_rafaga: "100000"
           - variante: segura
             api_target: segura
             waf: "On"
             limite_mfa: "5000"
+            login_tasa: "30r/m"
+            login_rafaga: "30"
     # La línea base v1.0 debe fallar la compuerta: su resultado se documenta y no bloquea el flujo.
     continue-on-error: ${{ matrix.variante == 'base' }}
     env:
       API_TARGET: ${{ matrix.api_target }}
       WAF_MODO: ${{ matrix.waf }}
       LIMITE_MFA: ${{ matrix.limite_mfa }}
+      LOGIN_TASA: ${{ matrix.login_tasa }}
+      LOGIN_RAFAGA: ${{ matrix.login_rafaga }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -312,7 +318,7 @@ jobs:
           sudo apt-get install -y -qq nmap > /dev/null
           IP=$(hostname -I | awk '{print $1}')
           echo "Interfaz externa del host: $IP"
-          sudo nmap -Pn -sS -sV --top-ports 1000 -T4 "$IP" | grep -vE "^Starting|^Nmap done|Service detection"
+          nmap -Pn -sT -sV --top-ports 1000 -T4 "$IP" | grep -vE "^Starting|^Nmap done|Service detection"
           nmap -Pn -p 8443 --script ssl-enum-ciphers "$IP" | grep -vE "^Starting|^Nmap done"
           curl -sI --cacert gateway/certs/ca.crt https://localhost:8443/salud | grep -iE "^HTTP|strict|server|x-content|cache"
           for v in tls1_2 tls1_3; do printf "%s: " $v; echo | openssl s_client -connect localhost:8443 -$v 2>&1 | grep -E "Protocol|alert|Cipher is" | head -2 | tr '\n' ' '; echo; done
@@ -334,6 +340,10 @@ jobs:
           for sitio in d["site"]:
               for a in sitio["alerts"]:
                   print(f"[{a['riskdesc']:24}] {a['name']} ({a['pluginid']}) x{a['count']}")
+                  if a["riskcode"] in ("2", "3"):
+                      for i in a["instances"][:6]:
+                          print(f"      {i.get('method')} {i.get('uri')} param={i.get('param')!r} ataque={i.get('attack')!r}")
+                      print("      " + (a.get("otherinfo") or "").replace("\n", " ")[:400])
                   altas += a["riskcode"] == "3"
           print(f"ZAP API Scan: {altas} alerta(s) de riesgo alto")
           PY

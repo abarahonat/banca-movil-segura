@@ -41,8 +41,10 @@ def main():
         print(f"{r.status_code}  {ruta}")
     r = s.get("http://localhost:8080/v1/cuentas", allow_redirects=False, verify=False)
     print(f"\nHTTP en claro :8080 → {r.status_code} Location={r.headers.get('Location')}")
-    bloq = sum(1 for f in filas[:len(CARGAS)] if f["estado"] == 403)
-    print(f"Cargas maliciosas bloqueadas por el WAF: {bloq}/{len(CARGAS)}")
+    waf = sum(1 for f in filas[:len(CARGAS)] if f["estado"] == 403)
+    rechazadas = sum(1 for f in filas[:len(CARGAS)] if f["estado"] in (400, 401, 403, 422))
+    print(f"Cargas maliciosas bloqueadas por el WAF (403): {waf}/{len(CARGAS)}; "
+          f"rechazadas en total (gateway, WAF o validación): {rechazadas}/{len(CARGAS)}")
     json.dump(filas, open(a.salida, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 
 

@@ -45,24 +45,35 @@ def _coincide(e: dict, filtro: dict) -> bool:
 
 
 def correlacionar(eventos_por_fuente: dict[str, list[dict]], reglas: list[dict]) -> list[dict]:
+    """Una alerta por clave cuando se alcanza el umbral dentro de la ventana. Mientras la actividad continúe
+    (eventos separados por menos de ventana_seg), los eventos se agregan a la misma alerta en lugar de abrir otra."""
     alertas = []
     for r in reglas:
         ventanas = defaultdict(deque)
+        abiertas: dict[tuple, dict] = {}
+        ultimo: dict[tuple, float] = {}
         eventos = sorted((e for e in eventos_por_fuente.get(r["fuente"], []) if _coincide(e, r["filtro"])), key=_ts)
         for e in eventos:
             clave = tuple(str(_campo(e, c)) for c in r["agrupar_por"])
             t = _ts(e)
+            if clave in abiertas and t - ultimo[clave] <= r["ventana_seg"]:
+                abiertas[clave]["eventos"] += 1
+                abiertas[clave]["hasta"] = datetime.fromtimestamp(t, timezone.utc).isoformat(timespec="seconds")
+                ultimo[clave] = t
+                continue
+            abiertas.pop(clave, None)
             d = ventanas[clave]
-            d.append((t, e))
-            while d and d[0][0] < t - r["ventana_seg"]:
+            d.append(t)
+            while d and d[0] < t - r["ventana_seg"]:
                 d.popleft()
             if len(d) >= r["umbral"]:
-                alertas.append({
-                    "ts": datetime.fromtimestamp(t, timezone.utc).isoformat(timespec="seconds"),
-                    "regla": r["id"], "nombre": r["nombre"], "severidad": r["severidad"],
-                    "fuente": r["fuente"], "agrupado_por": dict(zip(r["agrupar_por"], clave)),
-                    "eventos": len(d), "referencia": r.get("referencia")})
-                d.clear()           # una alerta por ráfaga
+                marca = datetime.fromtimestamp(t, timezone.utc).isoformat(timespec="seconds")
+                alerta = {"ts": marca, "hasta": marca, "regla": r["id"], "nombre": r["nombre"], "severidad": r["severidad"],
+                          "fuente": r["fuente"], "agrupado_por": dict(zip(r["agrupar_por"], clave)),
+                          "eventos": len(d), "referencia": r.get("referencia")}
+                alertas.append(alerta)
+                abiertas[clave], ultimo[clave] = alerta, t
+                d.clear()
     return sorted(alertas, key=lambda a: a["ts"])
 
 
@@ -91,7 +102,7 @@ def main(argv=None):
     Path(a.salida).write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in alertas), encoding="utf-8")
     print(f"Eventos: api={len(fuentes['api'])} gateway={len(fuentes['gateway'])} keycloak={len(fuentes['keycloak'])}")
     for al in alertas:
-        print(f"[{al['severidad'].upper():7}] {al['regla']} {al['nombre']} · {al['agrupado_por']} · {al['eventos']} eventos · {al['ts']}")
+        print(f"[{al['severidad'].upper():7}] {al['regla']} {al['nombre']} · {al['agrupado_por']} · {al['eventos']} eventos · {al['ts']} → {al['hasta']}")
     print(f"Total de alertas: {len(alertas)}")
     return alertas
 
