@@ -13,6 +13,7 @@ datos, usuarios y credenciales del repositorio son de laboratorio.
 | Identidad | `identidad/` | Realm de Keycloak: cliente público con PKCE S256, protección contra fuerza bruta y auditoría de eventos. |
 | Nube objetivo | `infra/terraform/` | AWS: VPC por capas, ALB TLS 1.3 + AWS WAF, ECS Fargate, RDS cifrado con KMS, Cognito, CloudTrail, GuardDuty. `infra/lab_inseguro/` reproduce la configuración v1.0. |
 | Seguridad | `security/`, `scripts/` | Reglas Semgrep propias con pruebas, políticas OPA, umbrales de Checkov, casos de abuso y pruebas del WAF. |
+| Modelo de amenazas | `docs/modelo-amenazas/` | Modelo nativo de OWASP Threat Dragon 2.6.2 (20 amenazas STRIDE con DREAD y tratamiento), generador desde la matriz de riesgos, validador y reporte exportado. |
 | Pipeline | `.github/workflows/devsecops.yml` | Puertas: pruebas, SAST, secretos, SCA/SBOM, Android + MobSF, Trivy, Checkov/OPA y pentesting dinámico (v1.0 vs v2.0). |
 
 ## Ejecución local del laboratorio
