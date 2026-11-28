@@ -1,0 +1,15 @@
+# Configuración de Gitleaks. Se usan las reglas predeterminadas y se excluyen solo los artefactos de laboratorio
+# que contienen credenciales ficticias a propósito (documentados en el informe). Cualquier otra ruta bloquea.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Credenciales ficticias del laboratorio (línea base v1.0 y usuarios de prueba)"
+paths = [
+  '''^movil/app/src/vulnerable/''',
+  '''^infra/lab_inseguro/''',
+  '''^identidad/realm-atitlan\.json$''',
+  '''^scripts/lab_cliente\.py$''',
+  '''^security/semgrep/movil-kotlin\.kt$''',
+  '''^servicios/api-banca/tests/''',
+]

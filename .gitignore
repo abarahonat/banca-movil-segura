@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+.venv/
+/registros/
+/evidencias/
+/zap/
+/apks/
+/gateway/certs/
+/movil/.gradle/
+/movil/build/
+/movil/app/build/
+/movil/local.properties
+/movil/app/src/segura/res/raw/lab_ca.crt
+/servicios/*/data/

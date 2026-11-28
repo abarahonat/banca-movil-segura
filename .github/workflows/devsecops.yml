@@ -1,0 +1,391 @@
+# Pipeline DevSecOps de Banca Atitlán (app móvil + microservicios + IaC).
+# Cada job es una puerta: si falla, la integración queda BLOQUEADA. Los análisis de la línea base v1.0
+# se ejecutan junto a la v2.0 para documentar el antes y el después; su resultado es informativo.
+name: devsecops
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: devsecops-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.12"
+  SEMGREP_VERSION: "1.187.0"
+  SEMGREP_RULES_COMMIT: "a5ad1714f00c9f7fde980cab0ea1d6dc6d414fd2"
+  PIP_AUDIT_VERSION: "2.10.1"
+  CYCLONEDX_VERSION: "9.0.0"
+  CHECKOV_VERSION: "3.4.11"
+  OPA_VERSION: "1.23.0"
+  OPA_SHA256: "5a3fe2aee94c370a5cdf59acca2101e2a48ae17d2cf911d45f0af6cdd3fe4e6a"
+  TRIVY_VERSION: "0.76.2"
+  TRIVY_SHA256: "bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf"
+  ZAP_IMAGE: "ghcr.io/zaproxy/zaproxy:stable"
+  MOBSF_IMAGE: "opensecurity/mobile-security-framework-mobsf:v4.6.9"
+
+jobs:
+  certificados:
+    name: "Preparación · PKI de laboratorio"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: CA y certificado del gateway (TLS 1.3) con pines SPKI
+        run: bash scripts/generar_certs.sh gateway/certs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: certs-lab, path: gateway/certs/, retention-days: 1 }
+
+  pruebas:
+    name: "Puerta 1 · pruebas de seguridad de los microservicios"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "${{ env.PYTHON_VERSION }}" }
+      - name: api-banca · controles (BLOQUEANTE)
+        working-directory: servicios/api-banca
+        run: |
+          pip install --require-hashes -r requirements.txt -r requirements-dev.txt
+          python -m pytest -v -p no:warnings --cov=app --cov-report=term
+      - name: api-banca · reproducción de H-01..H-03 en la variante v1.0 aislada (informativo)
+        working-directory: servicios/api-banca
+        run: python -m pytest -v -p no:warnings tests/lab
+      - name: monitor · reglas de correlación (BLOQUEANTE)
+        working-directory: servicios/monitor
+        run: |
+          pip install --require-hashes -r requirements.txt pytest
+          python -m pytest -v -p no:warnings tests
+
+  sast:
+    name: "Puerta 2 · SAST (Semgrep) backend y móvil"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "${{ env.PYTHON_VERSION }}" }
+      - name: Semgrep y reglas comunitarias en versión fija
+        run: |
+          pip install "semgrep==${SEMGREP_VERSION}"
+          git init -q semgrep-rules && cd semgrep-rules
+          git fetch -q --depth 1 https://github.com/semgrep/semgrep-rules.git "${SEMGREP_RULES_COMMIT}"
+          git checkout -q FETCH_HEAD
+      - name: Pruebas unitarias de las reglas propias (BLOQUEANTE)
+        run: semgrep --test security/semgrep/ --metrics=off
+      - name: Línea base v1.0 (variante vulnerable de la app y de la API; informativo)
+        run: |
+          mkdir -p reportes
+          semgrep scan --metrics=off --disable-version-check \
+            --config semgrep-rules/kotlin --config semgrep-rules/python \
+            --config security/semgrep/movil-kotlin.yaml --config security/semgrep/api-python.yaml \
+            --json-output=reportes/semgrep-v1.json \
+            movil/app/src/vulnerable movil/app/src/main servicios/api-banca/lab_vulnerable > /dev/null || true
+          python - <<'PY'
+          import json, collections
+          d = json.load(open("reportes/semgrep-v1.json"))
+          c = collections.Counter((r["extra"]["severity"], r["check_id"].split(".")[-1], r["path"]) for r in d["results"])
+          for (sev, regla, ruta), n in sorted(c.items()):
+              print(f"{sev:8} {regla:45} {ruta} x{n}")
+          print(f"Semgrep v1.0: {len(d['results'])} hallazgo(s)")
+          PY
+      - name: Versión v2.0 (código que se publica; BLOQUEANTE)
+        run: |
+          semgrep scan --metrics=off --disable-version-check \
+            --config semgrep-rules/kotlin --config semgrep-rules/python \
+            --config security/semgrep/movil-kotlin.yaml --config security/semgrep/api-python.yaml \
+            --json-output=reportes/semgrep-v2.json --sarif-output=reportes/semgrep-v2.sarif \
+            movil/app/src/segura movil/app/src/main servicios/api-banca/app servicios/monitor/app scripts
+          python scripts/gates/semgrep_gate.py reportes/semgrep-v2.json
+
+  secretos:
+    name: "Puerta 3 · secretos en el repositorio (Gitleaks)"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - name: Gitleaks (historial completo; las rutas de laboratorio se listan en .gitleaks.toml)
+        run: |
+          curl -sSfL -o gl.tgz https://github.com/gitleaks/gitleaks/releases/download/v8.28.0/gitleaks_8.28.0_linux_x64.tar.gz
+          echo "a65b5253807a68ac0cafa4414031fd740aeb55f54fb7e55f386acb52e6a840eb  gl.tgz" | sha256sum -c -
+          tar -xzf gl.tgz gitleaks
+          ./gitleaks git --config .gitleaks.toml --redact -v --exit-code 1 .
+
+  sca:
+    name: "Puerta 4 · SCA y SBOM (backend)"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "${{ env.PYTHON_VERSION }}" }
+      - name: pip-audit de api-banca y monitor (BLOQUEANTE)
+        run: |
+          pip install "pip-audit==${PIP_AUDIT_VERSION}" "cyclonedx-bom==${CYCLONEDX_VERSION}"
+          estado=0
+          for s in api-banca monitor; do
+            echo "== $s"; pip-audit -r servicios/$s/requirements.txt --require-hashes --desc on || estado=1
+          done
+          exit $estado
+      - name: SBOM CycloneDX de api-banca
+        run: |
+          python -m venv /tmp/api && /tmp/api/bin/pip install -q --require-hashes -r servicios/api-banca/requirements.txt
+          cyclonedx-py environment --spec-version 1.6 --output-reproducible --validate --output-format JSON -o sbom-api.cdx.json /tmp/api/bin/python
+          python -c "import json;d=json.load(open('sbom-api.cdx.json'));print('SBOM api-banca:',len(d['components']),'componentes');[print(' ',c['name'],c['version']) for c in d['components']]"
+
+  movil:
+    name: "Puerta 5 · app Android: build, SCA y MobSF"
+    needs: certificados
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: certs-lab, path: gateway/certs }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with: { gradle-version: "8.11.1" }
+      - name: Inyectar pines SPKI y CA de laboratorio en la configuración de red de v2.0
+        run: |
+          nsc=movil/app/src/segura/res/xml/network_security_config.xml
+          sed -i "s|@PIN_PRIMARIO@|$(cat gateway/certs/pin.txt)|; s|@PIN_RESPALDO@|$(cat gateway/certs/pin-respaldo.txt)|" $nsc
+          cp gateway/certs/ca.crt movil/app/src/segura/res/raw/lab_ca.crt
+          grep -A3 "<pin-set" $nsc
+      - name: Compilar v1.0 (vulnerableDebug) y v2.0 (seguraRelease con R8)
+        run: |
+          gradle -p movil --no-daemon :app:assembleVulnerableDebug :app:assembleSeguraRelease
+          mkdir -p apks
+          cp movil/app/build/outputs/apk/vulnerable/debug/app-vulnerable-debug.apk apks/atitlan-v1.0.apk
+          cp movil/app/build/outputs/apk/segura/release/app-segura-release.apk apks/atitlan-v2.0.apk
+          ls -l apks && sha256sum apks/*.apk
+      - name: Evidencia de ofuscación R8 (clases de v2.0)
+        run: |
+          unzip -l apks/atitlan-v1.0.apk | grep -c "classes.*dex" || true
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          for v in 1.0 2.0; do echo "== v$v"; $BT/aapt dump badging apks/atitlan-v$v.apk | grep -E "package:|application-debuggable|sdkVersion|targetSdk" ; done
+          "$ANDROID_HOME"/cmdline-tools/latest/bin/apkanalyzer dex packages apks/atitlan-v2.0.apk | grep -E "^C .*gt\.atitlan|^P .* gt\." | head -15 || true
+          "$ANDROID_HOME"/cmdline-tools/latest/bin/apkanalyzer dex packages apks/atitlan-v1.0.apk | grep -E "^C .*gt\.atitlan\.movil\." | head -15 || true
+      - name: Árbol de dependencias bloqueado (gradle.lockfile) y SCA con Trivy
+        run: |
+          gradle -p movil --no-daemon :app:dependencies --write-locks > /dev/null
+          curl -sSfL -o trivy.tgz "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          echo "${TRIVY_SHA256}  trivy.tgz" | sha256sum -c -
+          tar -xzf trivy.tgz trivy && sudo mv trivy /usr/local/bin/
+          echo "Componentes en el lockfile: $(grep -c '=' movil/app/gradle.lockfile)"
+          trivy fs --scanners vuln --format table --severity CRITICAL,HIGH,MEDIUM movil/app/gradle.lockfile
+          trivy fs --scanners vuln --severity CRITICAL --exit-code 1 --quiet movil/app/gradle.lockfile
+      - name: MobSF (análisis estático de ambos APK; BLOQUEANTE si v2.0 tiene hallazgos altos)
+        run: |
+          pip install -q requests
+          export MOBSF_API_KEY=$(openssl rand -hex 32)
+          docker run -d --name mobsf -p 127.0.0.1:8000:8000 -e MOBSF_API_KEY="$MOBSF_API_KEY" "${MOBSF_IMAGE}"
+          docker inspect --format '{{index .RepoDigests 0}}' "${MOBSF_IMAGE}"
+          python scripts/mobsf_resumen.py apks/atitlan-v1.0.apk apks/atitlan-v2.0.apk reportes-mobsf
+
+  contenedores:
+    name: "Puerta 6 · imágenes de contenedor (Trivy)"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Instalar Trivy verificando su hash
+        run: |
+          curl -sSfL -o trivy.tgz "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          echo "${TRIVY_SHA256}  trivy.tgz" | sha256sum -c -
+          tar -xzf trivy.tgz trivy && sudo mv trivy /usr/local/bin/
+      - name: Construir imágenes propias
+        run: |
+          docker build -q --target segura -t atitlan/api-banca:segura servicios/api-banca
+          docker build -q -t atitlan/monitor:lab servicios/monitor
+          docker pull -q owasp/modsecurity-crs:nginx-alpine && docker pull -q quay.io/keycloak/keycloak:26.8.2
+          for i in python:3.12-slim owasp/modsecurity-crs:nginx-alpine quay.io/keycloak/keycloak:26.8.2; do
+            echo "Digest de $i: $(docker inspect --format '{{index .RepoDigests 0}}' $i)"; done
+          docker inspect --format 'api-banca: Usuario={{.Config.User}} Cmd={{.Config.Cmd}}' atitlan/api-banca:segura
+      - name: Escaneo (CRITICAL con corrección = BLOQUEO; HIGH = advertencia)
+        run: |
+          estado=0
+          for img in atitlan/api-banca:segura atitlan/monitor:lab owasp/modsecurity-crs:nginx-alpine quay.io/keycloak/keycloak:26.8.2; do
+            echo "==================== $img"
+            trivy image --quiet --scanners vuln,secret --format table --severity CRITICAL,HIGH $img | tail -n +1 | head -60
+            case $img in atitlan/*)
+              trivy image --quiet --severity CRITICAL --ignore-unfixed --exit-code 1 --format table $img > /dev/null || estado=1;;
+            esac
+          done
+          exit $estado
+
+  politicas:
+    name: "Puerta 7 · IaC cloud (Checkov) y despliegue (OPA)"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "${{ env.PYTHON_VERSION }}" }
+      - name: Instalar OPA y Checkov
+        run: |
+          curl -sSfL -o opa "https://github.com/open-policy-agent/opa/releases/download/v${OPA_VERSION}/opa_linux_amd64_static"
+          echo "${OPA_SHA256}  opa" | sha256sum -c -
+          chmod +x opa && sudo mv opa /usr/local/bin/opa
+          pip install -q "checkov==${CHECKOV_VERSION}"
+      - name: Checkov · línea base v1.0 (infra/lab_inseguro; informativo)
+        run: |
+          checkov -d infra/lab_inseguro --config-file security/checkov.yaml --soft-fail --compact | grep -E "Passed checks|Check: CKV|FAILED for" || true
+      - name: Checkov · arquitectura objetivo v2.0 (BLOQUEANTE para hard-fail-on)
+        run: checkov -d infra/terraform --config-file security/checkov.yaml --compact
+      - name: OPA · pruebas de la política de despliegue
+        run: opa test security/opa -v
+      - name: OPA · despliegue v1.0 (informativo) y v2.0 (BLOQUEANTE)
+        env: { KC_ADMIN_PASSWORD: "no-usado" }
+        run: |
+          mkdir -p gateway/certs registros
+          API_TARGET=lab WAF_MODO=DetectionOnly docker compose config --format json > /tmp/v1.json
+          docker compose config --format json > /tmp/v2.json
+          echo "== v1.0"; opa eval -d security/opa/despliegue.rego -i /tmp/v1.json 'data.despliegue' --format pretty | grep -v publicos
+          echo "== v2.0"; opa eval -d security/opa/despliegue.rego -i /tmp/v2.json 'data.despliegue' --format pretty | grep -v publicos
+          opa eval --fail-defined -d security/opa/despliegue.rego -i /tmp/v2.json 'data.despliegue.deny[x]' --format raw
+
+  dinamico:
+    name: "Puerta 8 · pentesting y casos de abuso (${{ matrix.variante }})"
+    needs: [certificados, pruebas]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variante: base
+            api_target: lab
+            waf: DetectionOnly
+            limite_mfa: "1000000"
+          - variante: segura
+            api_target: segura
+            waf: "On"
+            limite_mfa: "5000"
+    # La línea base v1.0 debe fallar la compuerta: su resultado se documenta y no bloquea el flujo.
+    continue-on-error: ${{ matrix.variante == 'base' }}
+    env:
+      API_TARGET: ${{ matrix.api_target }}
+      WAF_MODO: ${{ matrix.waf }}
+      LIMITE_MFA: ${{ matrix.limite_mfa }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: certs-lab, path: gateway/certs }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "${{ env.PYTHON_VERSION }}" }
+      - name: Desplegar laboratorio (${{ matrix.variante }})
+        run: |
+          pip install -q requests pyjwt pyyaml
+          echo "KC_ADMIN_PASSWORD=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
+          if [ "${{ matrix.variante }}" = base ]; then
+            python scripts/realm_inseguro.py identidad/realm-atitlan.json /tmp/realm-v1.json
+            echo "REALM_FILE=/tmp/realm-v1.json" >> "$GITHUB_ENV"
+          fi
+      - name: Levantar servicios
+        run: |
+          mkdir -p registros && chmod 0777 registros && chmod 0644 gateway/certs/*
+          docker compose up -d --build --quiet-pull
+          for i in $(seq 1 90); do
+            curl -sf --cacert gateway/certs/ca.crt https://localhost:8443/realms/atitlan/.well-known/openid-configuration > /dev/null \
+              && curl -sf --cacert gateway/certs/ca.crt https://localhost:8443/salud > /dev/null && break; sleep 3; done
+          docker compose ps
+          curl -s --cacert gateway/certs/ca.crt https://localhost:8443/realms/atitlan/.well-known/openid-configuration \
+            | python -c "import json,sys;d=json.load(sys.stdin);print('Emisor:',d['issuer']);print('PKCE:',d['code_challenge_methods_supported']);print('Grants:',d['grant_types_supported'])"
+      - name: Caja negra · mapeo del perímetro (Nmap)
+        run: |
+          sudo apt-get install -y -qq nmap > /dev/null
+          IP=$(hostname -I | awk '{print $1}')
+          echo "Interfaz externa del host: $IP"
+          sudo nmap -Pn -sS -sV --top-ports 1000 -T4 "$IP" | grep -vE "^Starting|^Nmap done|Service detection"
+          nmap -Pn -p 8443 --script ssl-enum-ciphers "$IP" | grep -vE "^Starting|^Nmap done"
+          curl -sI --cacert gateway/certs/ca.crt https://localhost:8443/salud | grep -iE "^HTTP|strict|server|x-content|cache"
+          for v in tls1_2 tls1_3; do printf "%s: " $v; echo | openssl s_client -connect localhost:8443 -$v 2>&1 | grep -E "Protocol|alert|Cipher is" | head -2 | tr '\n' ' '; echo; done
+      - name: Caja negra · DAST (ZAP API Scan con contrato OpenAPI)
+        run: |
+          cd servicios/api-banca && pip install -q --require-hashes -r requirements.txt && cd ../..
+          mkdir -p zap && chmod 0777 zap
+          OIDC_ISSUER=x python -c "import json,sys;sys.path.insert(0,'servicios/api-banca');from app.main import create_app;import os;os.environ['DB_PATH']='/tmp/x.db';os.environ['EVENTOS_PATH']='/tmp/e.jsonl';a=create_app();s=a.openapi();s['servers']=[{'url':'https://localhost:8443'}];json.dump(s,open('zap/openapi.json','w'))"
+          TOKEN=$(cd scripts && python -c "import lab_cliente as l;print(l.iniciar_sesion('carla')['access_token'])")
+          echo "::add-mask::$TOKEN"
+          docker pull -q "${ZAP_IMAGE}" && docker inspect --format '{{index .RepoDigests 0}}' "${ZAP_IMAGE}"
+          docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" \
+            -e ZAP_AUTH_HEADER=Authorization -e ZAP_AUTH_HEADER_VALUE="Bearer $TOKEN" -e ZAP_AUTH_HEADER_SITE=localhost \
+            "${ZAP_IMAGE}" zap-api-scan.py -t /zap/wrk/openapi.json -f openapi -J zap.json -w zap.md -I -z "-silent" > /dev/null 2>&1 || true
+          python - <<'PY'
+          import json
+          d = json.load(open("zap/zap.json"))
+          altas = 0
+          for sitio in d["site"]:
+              for a in sitio["alerts"]:
+                  print(f"[{a['riskdesc']:24}] {a['name']} ({a['pluginid']}) x{a['count']}")
+                  altas += a["riskcode"] == "3"
+          print(f"ZAP API Scan: {altas} alerta(s) de riesgo alto")
+          PY
+        env:
+          GATEWAY: https://localhost:8443
+          LAB_CA: ${{ github.workspace }}/gateway/certs/ca.crt
+      - name: Caja gris · casos de abuso (BLOQUEANTE en v2.0)
+        working-directory: scripts
+        env:
+          GATEWAY: https://localhost:8443
+          LAB_CA: ${{ github.workspace }}/gateway/certs/ca.crt
+        run: |
+          mkdir -p ../evidencias
+          python casos_abuso.py --variante ${{ matrix.variante }} --salida ../evidencias/casos-${{ matrix.variante }}.json
+      - name: WAF y perímetro de aplicación
+        if: always()
+        working-directory: scripts
+        env:
+          GATEWAY: https://localhost:8443
+          LAB_CA: ${{ github.workspace }}/gateway/certs/ca.crt
+        run: |
+          sleep 45   # deja que se recupere la cuota de la zona de limitación de autenticación
+          python waf_pruebas.py --salida ../evidencias/waf-${{ matrix.variante }}.json
+      - name: SIEM · correlación de eventos (API + gateway/WAF + Keycloak)
+        if: always()
+        run: |
+          python scripts/keycloak_eventos.py registros/keycloak.jsonl
+          echo "Eventos de la API: $(wc -l < registros/eventos-api.jsonl)  · Registros del gateway: $(wc -l < registros/acceso.jsonl)"
+          echo "--- Muestra de eventos de la API (sin tokens) ---"; grep -E "autorizacion_denegada|bloqueo|transferencia_sin_mfa|token_invalido" registros/eventos-api.jsonl | head -8
+          python -c "import json,collections;c=collections.Counter(json.loads(l)['status'] for l in open('registros/acceso.jsonl'));print('Códigos HTTP en el gateway:',dict(sorted(c.items())))"
+          cd servicios/monitor && pip install -q pyyaml && python -m app.correlacion --api ../../registros/eventos-api.jsonl \
+            --gateway ../../registros/acceso.jsonl --keycloak ../../registros/keycloak.jsonl \
+            --reglas reglas/correlacion.yaml --salida ../../registros/alertas.jsonl
+          echo "--- Tablero del monitor (/alertas) ---"
+          curl -s http://127.0.0.1:8090/alertas | python -c "import json,sys,collections;a=json.load(sys.stdin);print(len(a),'alertas');[print(f'  {k}: {v}') for k,v in collections.Counter(x['regla']+' '+x['nombre'] for x in a).items()]"
+      - name: Registro de auditoría del WAF (reglas disparadas)
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, collections
+          c = collections.Counter()
+          for linea in open("registros/waf-auditoria.jsonl", errors="replace"):
+              try:
+                  t = json.loads(linea)["transaction"]
+              except Exception:
+                  continue
+              for m in t.get("messages", []):
+                  d = m.get("details", {})
+                  c[(d.get("ruleId"), m.get("message", "")[:70])] += 1
+          for (rid, msg), n in c.most_common(25):
+              print(f"{rid:>7}  x{n:<3} {msg}")
+          PY
+      - name: Bitácora de contenedores (si falla)
+        if: failure()
+        run: docker compose logs --tail 80

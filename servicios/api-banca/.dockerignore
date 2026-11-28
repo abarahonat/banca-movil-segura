@@ -1,0 +1,5 @@
+*
+!app/
+!lab_vulnerable/
+!requirements.txt
+**/__pycache__

@@ -1,0 +1,90 @@
+# Laboratorio de Banca Atitlán: gateway (WAF) → api-banca / Keycloak; monitor (SIEM) lee los registros.
+# Variables: API_TARGET=segura|lab  WAF_MODO=On|DetectionOnly  REALM_FILE  LIMITE_MFA (línea base v1.0 vs v2.0)
+name: atitlan
+
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin-lab
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD:?definir KC_ADMIN_PASSWORD}
+      KC_HOSTNAME: https://localhost:8443
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_PROXY_HEADERS: xforwarded
+      KC_HTTP_ENABLED: "true"
+      KC_HEALTH_ENABLED: "true"
+    volumes:
+      - ${REALM_FILE:-./identidad/realm-atitlan.json}:/opt/keycloak/data/import/realm-atitlan.json:ro
+    ports:
+      - "127.0.0.1:8081:8080"        # solo administración local del laboratorio
+    networks: [interna]
+
+  api-banca:
+    build:
+      context: ./servicios/api-banca
+      target: ${API_TARGET:-segura}
+    image: atitlan/api-banca:${API_TARGET:-segura}
+    environment:
+      OIDC_ISSUER: https://localhost:8443/realms/atitlan
+      OIDC_AUDIENCE: api-banca
+      OIDC_JWKS_URL: http://keycloak:8080/realms/atitlan/protocol/openid-connect/certs
+      LIMITE_MFA: ${LIMITE_MFA:-5000}
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - datos-api:/data
+      - ./registros:/eventos
+    networks: [interna]
+
+  gateway:
+    image: owasp/modsecurity-crs:nginx-alpine
+    depends_on: [api-banca, keycloak]
+    environment:
+      BACKEND_API: api-banca:8000
+      BACKEND_IDP: keycloak:8080
+      BACKEND: http://api-banca:8000
+      SERVER_NAME: localhost
+      SSL_PUBLIC_PORT: "8443"
+      SSL_CERT_FILE: /etc/nginx/lab/servidor.crt
+      SSL_CERT_KEY_FILE: /etc/nginx/lab/servidor.key
+      MODSEC_RULE_ENGINE: ${WAF_MODO:-On}
+      BLOCKING_PARANOIA: "1"
+      ANOMALY_INBOUND: "5"
+      ALLOWED_METHODS: "GET HEAD POST OPTIONS"
+      ACCESSLOG: /var/log/atitlan/acceso.jsonl
+      MODSEC_AUDIT_LOG: /var/log/atitlan/waf-auditoria.jsonl
+      MODSEC_AUDIT_LOG_FORMAT: JSON
+    volumes:
+      - ./gateway/templates/default.conf.template:/etc/nginx/templates/conf.d/default.conf.template:ro
+      - ./gateway/templates/logging.conf.template:/etc/nginx/templates/conf.d/logging.conf.template:ro
+      - ./gateway/reglas/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf:/etc/modsecurity.d/owasp-crs/rules/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf
+      - ./gateway/reglas/RESPONSE-999-EXCLUSION-RULES-AFTER-CRS.conf:/etc/modsecurity.d/owasp-crs/rules/RESPONSE-999-EXCLUSION-RULES-AFTER-CRS.conf
+      - ./gateway/certs:/etc/nginx/lab:ro
+      - ./registros:/var/log/atitlan
+    ports:
+      - "8080:8080"
+      - "8443:8443"
+    networks: [interna]
+
+  monitor:
+    build: ./servicios/monitor
+    image: atitlan/monitor:lab
+    environment:
+      FUENTES_DIR: /fuentes
+      REGLAS: /srv/reglas/correlacion.yaml
+    read_only: true
+    cap_drop: [ALL]
+    volumes:
+      - ./registros:/fuentes:ro
+    ports:
+      - "127.0.0.1:8090:8090"
+    networks: [interna]
+
+volumes:
+  datos-api: {}
+
+networks:
+  interna: {}

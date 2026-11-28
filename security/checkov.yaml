@@ -1,0 +1,21 @@
+# Umbral de la organización para IaC (Checkov).
+# Bloquean el pipeline: exposición pública, administración abierta a Internet y datos sin cifrar.
+# El resto se reporta como advertencia (soft-fail) y se gestiona en la matriz de tratamiento de riesgos.
+framework:
+  - terraform
+compact: true
+quiet: true
+soft-fail: true
+hard-fail-on:
+  - CKV_AWS_24    # SSH abierto a 0.0.0.0/0
+  - CKV_AWS_25    # RDP abierto a 0.0.0.0/0
+  - CKV_AWS_260   # HTTP 80 abierto a 0.0.0.0/0
+  - CKV_AWS_20    # bucket S3 con lectura pública
+  - CKV_AWS_57    # bucket S3 con escritura pública
+  - CKV2_AWS_6    # bucket S3 sin bloqueo de acceso público
+  - CKV_AWS_17    # RDS accesible públicamente
+  - CKV_AWS_16    # RDS sin cifrado en reposo
+  - CKV_AWS_2     # balanceador con protocolo HTTP
+  - CKV_AWS_103   # ALB sin TLS 1.2+
+  - CKV_AWS_355   # política IAM con "*" en recursos para acciones restringibles
+  - CKV_AWS_290   # política IAM de escritura sin restricciones

@@ -1,0 +1,48 @@
+rules:
+  - id: kt-trustmanager-acepta-todo
+    languages: [kotlin]
+    severity: ERROR
+    message: X509TrustManager con checkServerTrusted vacío acepta cualquier certificado (MASVS-NETWORK-1, CWE-295).
+    metadata: {category: security, cwe: "CWE-295", masvs: "MASVS-NETWORK-1", owasp-mobile: "M5:2024"}
+    pattern: |
+      override fun checkServerTrusted(...) {}
+  - id: kt-hostname-verifier-permisivo
+    languages: [kotlin]
+    severity: ERROR
+    message: hostnameVerifier que devuelve true desactiva la verificación del nombre del servidor (CWE-297).
+    metadata: {category: security, cwe: "CWE-297", masvs: "MASVS-NETWORK-1", owasp-mobile: "M5:2024"}
+    pattern: $B.hostnameVerifier { $X, $Y -> true }
+  - id: kt-secreto-oauth-embebido
+    languages: [kotlin]
+    severity: ERROR
+    message: Secreto de cliente OAuth embebido en la app; un cliente móvil es público y debe usar PKCE (RFC 8252, CWE-798).
+    metadata: {category: security, cwe: "CWE-798", masvs: "MASVS-AUTH-1", owasp-mobile: "M1:2024"}
+    pattern-regex: (?i)(client_?secret|CLIENT_SECRET)\s*=\s*"[^"]{8,}"
+  - id: kt-flujo-password-ropc
+    languages: [kotlin]
+    severity: ERROR
+    message: Flujo OAuth de contraseña (ROPC) en la app; la contraseña del cliente pasa por la app (RFC 9700 §2.4).
+    metadata: {category: security, cwe: "CWE-522", masvs: "MASVS-AUTH-1", owasp-mobile: "M3:2024"}
+    pattern: $F.add("grant_type", "password")
+  - id: kt-token-en-sharedpreferences
+    languages: [kotlin]
+    severity: ERROR
+    message: Token almacenado sin cifrar en SharedPreferences; usar Android Keystore (MASVS-STORAGE-1, CWE-312).
+    metadata: {category: security, cwe: "CWE-312", masvs: "MASVS-STORAGE-1", owasp-mobile: "M9:2024"}
+    patterns:
+      - pattern: $E.putString("$K", $V)
+      - metavariable-regex:
+          metavariable: $K
+          regex: '(?i).*(token|password|clave).*'
+  - id: kt-registro-de-secretos
+    languages: [kotlin]
+    severity: ERROR
+    message: Se registra un token o una contraseña en Logcat (MASVS-STORAGE-2, CWE-532).
+    metadata: {category: security, cwe: "CWE-532", masvs: "MASVS-STORAGE-2", owasp-mobile: "M9:2024"}
+    pattern-regex: Log\.[divw]\(.*\$\{?\w*(?i:token|clave|password)\w*
+  - id: kt-sql-concatenado
+    languages: [kotlin]
+    severity: ERROR
+    message: Consulta SQL construida por concatenación; usar argumentos de selección (?) (CWE-89).
+    metadata: {category: security, cwe: "CWE-89", masvs: "MASVS-CODE-4", owasp-mobile: "M4:2024"}
+    pattern: $DB.rawQuery("..." + $X + "...", ...)

@@ -1,0 +1,65 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
+
+android {
+    namespace = "gt.atitlan.movil"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "gt.atitlan.movil"
+        minSdk = 26
+        targetSdk = 35
+        versionCode = 20
+        versionName = "2.0.0"
+        buildConfigField("String", "GATEWAY", "\"https://api.atitlan.lab:8443\"")
+        buildConfigField("String", "EMISOR", "\"https://api.atitlan.lab:8443/realms/atitlan\"")
+    }
+
+    flavorDimensions += "seguridad"
+    productFlavors {
+        // Línea base v1.0: reproduce los hallazgos del análisis estático (no se distribuye).
+        // Se compila como vulnerableDebug (depurable y sin R8), tal como se publicaba la v1.0.
+        create("vulnerable") {
+            dimension = "seguridad"
+            applicationIdSuffix = ".v1"
+            versionName = "1.0.0-lab"
+        }
+        // Versión endurecida v2.0.
+        create("segura") {
+            dimension = "seguridad"
+            manifestPlaceholders["appAuthRedirectScheme"] = "gt.atitlan.movil"
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // Laboratorio: se firma con la clave de depuración; en producción se usa Play App Signing.
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+
+    buildFeatures { buildConfig = true }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = "17" }
+    lint {
+        abortOnError = false
+    }
+}
+
+dependencyLocking { lockAllConfigurations() }
+
+dependencies {
+    implementation("androidx.core:core-ktx:1.13.1")
+    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    "seguraImplementation"("net.openid:appauth:0.11.1")
+    "seguraImplementation"("androidx.biometric:biometric:1.1.0")
+}

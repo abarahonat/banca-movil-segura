@@ -1,0 +1,62 @@
+rules:
+  - id: py-jwt-sin-lista-de-algoritmos
+    languages: [python]
+    severity: ERROR
+    message: jwt.decode sin lista explícita de algoritmos permite confusión de algoritmos (CWE-347).
+    metadata: {category: security, cwe: "CWE-347", owasp: "API2:2023"}
+    patterns:
+      - pattern: jwt.decode(...)
+      - pattern-not: jwt.decode(..., algorithms=$A, ...)
+  - id: py-jwt-sin-verificar-firma
+    languages: [python]
+    severity: ERROR
+    message: Decodificación de JWT sin verificar la firma (CWE-347).
+    metadata: {category: security, cwe: "CWE-347", owasp: "API2:2023"}
+    pattern: 'jwt.decode(..., options={..., "verify_signature": False, ...}, ...)'
+  - id: py-ruta-cuenta-sin-verificar-propiedad
+    languages: [python]
+    severity: ERROR
+    message: Endpoint con {cuenta_id} que no invoca cuenta_propia(); riesgo de BOLA (API1:2023, CWE-639).
+    metadata: {category: security, cwe: "CWE-639", owasp: "API1:2023"}
+    patterns:
+      - pattern: |
+          @$R.$M("$P", ...)
+          def $F(..., cuenta_id: int, ...):
+              ...
+      - metavariable-regex:
+          metavariable: $P
+          regex: '.*\{cuenta_id\}.*'
+      - pattern-not: |
+          @$R.$M("$P", ...)
+          def $F(...):
+              ...
+              cuenta_propia(...)
+              ...
+  - id: py-ruta-admin-sin-rol
+    languages: [python]
+    severity: ERROR
+    message: Endpoint administrativo que no invoca exigir_rol(); riesgo de BFLA (API5:2023, CWE-285).
+    metadata: {category: security, cwe: "CWE-285", owasp: "API5:2023"}
+    patterns:
+      - pattern: |
+          @$R.$M("$P", ...)
+          def $F(...):
+              ...
+      - metavariable-regex:
+          metavariable: $P
+          regex: '^/admin/.*'
+      - pattern-not: |
+          @$R.$M("$P", ...)
+          def $F(...):
+              ...
+              exigir_rol(...)
+              ...
+  - id: py-paginacion-sin-limite
+    languages: [python]
+    severity: ERROR
+    message: Parámetro tamano sin límite superior; permite exfiltración masiva en una solicitud (API4:2023, CWE-770).
+    metadata: {category: security, cwe: "CWE-770", owasp: "API4:2023"}
+    patterns:
+      - pattern: |
+          def $F(..., tamano: int = $D, ...):
+              ...

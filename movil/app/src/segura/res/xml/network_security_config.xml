@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <!-- Fijación de clave pública (SPKI SHA-256) del gateway; el pin de respaldo corresponde a la clave de contingencia. -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="false">api.atitlan.lab</domain>
+        <pin-set expiration="2027-06-30">
+            <pin digest="SHA-256">@PIN_PRIMARIO@</pin>
+            <pin digest="SHA-256">@PIN_RESPALDO@</pin>
+        </pin-set>
+        <trust-anchors>
+            <certificates src="@raw/lab_ca" />
+        </trust-anchors>
+    </domain-config>
+</network-security-config>

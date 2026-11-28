@@ -1,0 +1,5 @@
+log_format json escape=json '{"ts":"$time_iso8601","remote_addr":"$remote_addr","method":"$request_method",'
+    '"uri":"$request_uri","status":$status,"bytes":$body_bytes_sent,"rt":$request_time,'
+    '"upstream":"$upstream_addr","ua":"$http_user_agent","request_id":"$request_id","tls":"$ssl_protocol"}';
+access_log ${ACCESSLOG} json;
+error_log ${ERRORLOG} ${LOGLEVEL};

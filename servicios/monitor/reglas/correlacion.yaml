@@ -1,0 +1,66 @@
+# Reglas de correlación del SIEM de laboratorio (formato propio inspirado en Sigma).
+# filtro: todos los campos deben coincidir (valor exacto o lista de valores; "~" indica expresión regular).
+reglas:
+  - id: R-01
+    nombre: Fuerza bruta contra el inicio de sesión
+    fuente: keycloak
+    filtro: {type: LOGIN_ERROR}
+    agrupar_por: [details.username]
+    umbral: 5
+    ventana_seg: 60
+    severidad: alta
+    referencia: "MITRE ATT&CK T1110; caso de abuso CA-01"
+  - id: R-02
+    nombre: Enumeración de cuentas ajenas (BOLA)
+    fuente: api
+    filtro: {evento: autorizacion_denegada, motivo: cuenta_ajena}
+    agrupar_por: [usuario]
+    umbral: 3
+    ventana_seg: 60
+    severidad: alta
+    referencia: "OWASP API1:2023; caso de abuso CA-03"
+  - id: R-03
+    nombre: Ataques bloqueados por el WAF desde un mismo origen
+    fuente: gateway
+    filtro: {status: 403}
+    agrupar_por: [remote_addr]
+    umbral: 3
+    ventana_seg: 60
+    severidad: media
+    referencia: "MITRE ATT&CK T1190"
+  - id: R-04
+    nombre: Intento de exfiltración por paginación
+    fuente: gateway
+    filtro: {uri: "~/v1/cuentas/\\d+/movimientos\\?.*tamano=\\d{3,}", status: 422}
+    agrupar_por: [remote_addr]
+    umbral: 1
+    ventana_seg: 60
+    severidad: media
+    referencia: "OWASP API4:2023; caso de abuso CA-04"
+  - id: R-05
+    nombre: Transferencia de monto alto sin MFA
+    fuente: api
+    filtro: {evento: transferencia_sin_mfa}
+    agrupar_por: [usuario]
+    umbral: 1
+    ventana_seg: 300
+    severidad: alta
+    referencia: "Caso de abuso CA-02 (bypass de MFA)"
+  - id: R-06
+    nombre: Usuario bloqueado por la protección en ejecución
+    fuente: api
+    filtro: {evento: bloqueo_por_comportamiento}
+    agrupar_por: [usuario]
+    umbral: 1
+    ventana_seg: 60
+    severidad: critica
+    referencia: "Protección en tiempo de ejecución de la API"
+  - id: R-07
+    nombre: Tokens inválidos repetidos (posible falsificación)
+    fuente: api
+    filtro: {evento: token_invalido}
+    agrupar_por: [ip]
+    umbral: 5
+    ventana_seg: 60
+    severidad: media
+    referencia: "OWASP API2:2023"
