@@ -18,6 +18,7 @@ class Usuario:
     roles: frozenset
     acr: int
     cliente_id: int | None
+    sid: str | None = None          # sesión del IdP que emitió el token
 
 
 def conexion(request: Request):
@@ -46,4 +47,4 @@ def usuario_actual(request: Request, cred: HTTPAuthorizationCredentials | None =
     cli = db.cliente_por_usuario(con, nombre)
     request.state.usuario = nombre
     return Usuario(sub=claims["sub"], usuario=nombre, roles=frozenset(roles(claims)), acr=nivel_autenticacion(claims),
-                   cliente_id=cli["id"] if cli else None)
+                   cliente_id=cli["id"] if cli else None, sid=claims.get("sid"))

@@ -27,3 +27,16 @@ def test_h03_bfla_vulnerable(client_vulnerable):
 
 def test_h03_retest(client):
     assert client.get("/v1/admin/clientes", headers=h("ana")).status_code == 403
+
+
+def test_h04_transferencia_directa_a_tercero_no_registrado_vulnerable(client_vulnerable):
+    """v1.0: con una sesión comprometida se transfieren Q15,000 a una cuenta cualquiera, sin registro ni confirmación."""
+    r = client_vulnerable.post("/v1/transferencias", headers={**h("ana", acr="2"), "Idempotency-Key": "h04-reproduccion-0001"},
+                               json={"cuenta_origen_id": 2, "cuenta_destino": "ATL-3003-0001", "monto": 15000, "concepto": "pago"})
+    assert r.status_code == 201
+
+
+def test_h04_retest(client):
+    r = client.post("/v1/transferencias", headers={**h("ana", acr="2"), "Idempotency-Key": "h04-reproduccion-0001"},
+                    json={"cuenta_origen_id": 2, "cuenta_destino": "ATL-3003-0001", "monto": 15000, "concepto": "pago"})
+    assert r.status_code == 422

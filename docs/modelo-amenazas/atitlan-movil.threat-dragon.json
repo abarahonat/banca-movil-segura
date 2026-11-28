@@ -1,0 +1,2556 @@
+{
+  "version": "2.6.2",
+  "summary": {
+    "title": "Atitlán Móvil · Banca móvil con microservicios en la nube",
+    "owner": "Seguridad en Aplicaciones · MASI UMG 2026",
+    "description": "Modelo de amenazas STRIDE de la versión 2.0 de Atitlán Móvil (Banco Atitlán, entidad ficticia). Cada amenaza corresponde a un riesgo de la matriz del informe (R-01 a R-20) e incluye su puntaje DREAD, su tratamiento y el control verificado en el pipeline DevSecOps.",
+    "id": 0
+  },
+  "detail": {
+    "contributors": [
+      {
+        "name": "Barahona Tije, Antony Bryan"
+      },
+      {
+        "name": "Beltrán de la Rosa, Katherine Andrea"
+      },
+      {
+        "name": "González Palencia, Karen Isabel"
+      },
+      {
+        "name": "Pineda Galindo, José Mario"
+      },
+      {
+        "name": "Quiñonez García, Kenny Gabriel"
+      }
+    ],
+    "diagrams": [
+      {
+        "id": 0,
+        "title": "Flujo de datos de Atitlán Móvil v2.0",
+        "diagramType": "STRIDE",
+        "placeholder": "Diagrama STRIDE",
+        "thumbnail": "./public/content/images/thumbnail.stride.jpg",
+        "version": "2.6.2",
+        "description": "Límites de confianza: dispositivo, perímetro, red de aplicación, red de datos e identidad.",
+        "cells": [
+          {
+            "position": {
+              "x": 20,
+              "y": 60
+            },
+            "size": {
+              "width": 300,
+              "height": 560
+            },
+            "attrs": {
+              "label": {
+                "text": "Dispositivo del cliente (no confiable)"
+              }
+            },
+            "visible": true,
+            "shape": "trust-boundary-box",
+            "zIndex": -1,
+            "id": "d372ab3b-a0f6-5317-8b9f-7ee351dc2413",
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "Dispositivo del cliente (no confiable)",
+              "description": "Límite de confianza",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false
+            }
+          },
+          {
+            "position": {
+              "x": 370,
+              "y": 60
+            },
+            "size": {
+              "width": 230,
+              "height": 560
+            },
+            "attrs": {
+              "label": {
+                "text": "Perímetro cloud (subred pública)"
+              }
+            },
+            "visible": true,
+            "shape": "trust-boundary-box",
+            "zIndex": -1,
+            "id": "168140c5-9aa8-5b9f-934f-e695e985e6e3",
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "Perímetro cloud (subred pública)",
+              "description": "Límite de confianza",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false
+            }
+          },
+          {
+            "position": {
+              "x": 650,
+              "y": 60
+            },
+            "size": {
+              "width": 330,
+              "height": 330
+            },
+            "attrs": {
+              "label": {
+                "text": "Red privada de aplicación"
+              }
+            },
+            "visible": true,
+            "shape": "trust-boundary-box",
+            "zIndex": -1,
+            "id": "11270ae7-fc41-50a4-a46e-cf1dcc7af4e9",
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "Red privada de aplicación",
+              "description": "Límite de confianza",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false
+            }
+          },
+          {
+            "position": {
+              "x": 1030,
+              "y": 60
+            },
+            "size": {
+              "width": 260,
+              "height": 330
+            },
+            "attrs": {
+              "label": {
+                "text": "Red privada de datos"
+              }
+            },
+            "visible": true,
+            "shape": "trust-boundary-box",
+            "zIndex": -1,
+            "id": "fa433244-674b-5c20-8b3e-cf40a777472b",
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "Red privada de datos",
+              "description": "Límite de confianza",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false
+            }
+          },
+          {
+            "position": {
+              "x": 650,
+              "y": 440
+            },
+            "size": {
+              "width": 330,
+              "height": 180
+            },
+            "attrs": {
+              "label": {
+                "text": "Servicio de identidad gestionado"
+              }
+            },
+            "visible": true,
+            "shape": "trust-boundary-box",
+            "zIndex": -1,
+            "id": "72866c22-73a1-5511-aa2d-aab24bc3c43e",
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "Servicio de identidad gestionado",
+              "description": "Límite de confianza",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false
+            }
+          },
+          {
+            "position": {
+              "x": 90,
+              "y": 90
+            },
+            "size": {
+              "width": 160,
+              "height": 70
+            },
+            "attrs": {
+              "text": {
+                "text": "Cliente"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "actor",
+            "zIndex": 5,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "984cfd30-dce2-51b8-bb84-4c696a346020"
+                },
+                {
+                  "group": "right",
+                  "id": "9217b945-2602-52ae-8a15-66132294f6f8"
+                },
+                {
+                  "group": "bottom",
+                  "id": "aaaf4a49-94e9-50ad-8888-55bc253c8fd7"
+                },
+                {
+                  "group": "left",
+                  "id": "2d866442-d973-5eab-a73e-d246f5926aa4"
+                }
+              ]
+            },
+            "id": "3a256d5e-5211-5410-89d6-7f550fb05ec3",
+            "data": {
+              "name": "Cliente",
+              "description": "Titular de cuentas que usa la app",
+              "type": "tm.Actor",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [],
+              "hasOpenThreats": false
+            }
+          },
+          {
+            "position": {
+              "x": 405,
+              "y": 650
+            },
+            "size": {
+              "width": 160,
+              "height": 70
+            },
+            "attrs": {
+              "text": {
+                "text": "Operador del banco"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "actor",
+            "zIndex": 5,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "5c7c6bbd-0d5f-5bb6-b697-e45a8e7b7a31"
+                },
+                {
+                  "group": "right",
+                  "id": "21ab8672-bb86-5d51-b11d-de3bf25c08e5"
+                },
+                {
+                  "group": "bottom",
+                  "id": "44b1775b-c1b8-5ae1-a35e-a18d93ecd67d"
+                },
+                {
+                  "group": "left",
+                  "id": "7325af80-2af7-5e21-af6f-a766b5c09bd8"
+                }
+              ]
+            },
+            "id": "c400a364-617f-5981-8edb-f564c6d6fcd3",
+            "data": {
+              "name": "Operador del banco",
+              "description": "Personal de operaciones (rol operador)",
+              "type": "tm.Actor",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [],
+              "hasOpenThreats": false
+            }
+          },
+          {
+            "position": {
+              "x": 120,
+              "y": 250
+            },
+            "size": {
+              "width": 110,
+              "height": 110
+            },
+            "attrs": {
+              "text": {
+                "text": "App Atitlán Móvil"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "zIndex": 5,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "368fabbd-8ea6-55b8-ae3a-98953cfaed5d"
+                },
+                {
+                  "group": "right",
+                  "id": "c565cd6d-5f90-55fe-8473-2b231d7e4f2a"
+                },
+                {
+                  "group": "bottom",
+                  "id": "c5b7f8ae-679e-58da-94cc-5330070cc28b"
+                },
+                {
+                  "group": "left",
+                  "id": "9b356a59-8176-59a5-9648-6fc16f148a4c"
+                }
+              ]
+            },
+            "id": "017a4036-b165-5f62-97d1-47b8e99fe38a",
+            "data": {
+              "name": "App Atitlán Móvil",
+              "description": "Kotlin; AppAuth (PKCE S256), BiometricPrompt, R8, FLAG_SECURE",
+              "type": "tm.Process",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [
+                {
+                  "id": "b2e620fc-dd31-58ea-ba49-31b52da362e9",
+                  "title": "Secreto de cliente embebido y flujo de contraseña",
+                  "status": "Eliminated",
+                  "severity": "High",
+                  "type": "Spoofing",
+                  "description": "R-06 · Secreto de cliente embebido y flujo de contraseña (ROPC) (M1/M3:2024). Activos: A-07, A-10. Riesgo inherente P4×I4 = 16; DREAD 8.8. Evidencia en la línea base v1.0: CA-05c (403); Semgrep.",
+                  "mitigation": "Tratamiento: Eliminar (Software; impacto Reputacional). Control: cliente público sin secreto; directAccessGrants deshabilitado; parche PV-03; regla kt-secreto-oauth-embebido. Riesgo residual P1×I2 = 2. Efectividad verificada en el pipeline (casos de abuso, pruebas y análisis de la v2.0; job «Validación técnica»).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1,
+                  "score": "8.8"
+                },
+                {
+                  "id": "9fed195c-a58a-570d-8bb2-c45c7f001f51",
+                  "title": "Ingeniería inversa y reempaquetado del APK",
+                  "status": "Mitigated",
+                  "severity": "High",
+                  "type": "Tampering",
+                  "description": "R-10 · Ingeniería inversa y manipulación del binario (M7:2024). Activos: A-07. Riesgo inherente P4×I3 = 12; DREAD 8.4. Evidencia en la línea base v1.0: apkanalyzer; MobSF.",
+                  "mitigation": "Tratamiento: Mitigar + Aceptar (Software; impacto Reputacional). Control: R8 con reempaquetado; versión no depurable; firma de publicación; detección de depurador/root; residual aceptado (análisis determinado). Riesgo residual P2×I3 = 6. Efectividad verificada en el pipeline (casos de abuso, pruebas y análisis de la v2.0; job «Validación técnica»).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 2,
+                  "score": "8.4"
+                },
+                {
+                  "id": "38e4e1e9-c96f-5ac8-a5c3-e039f3c3d263",
+                  "title": "Componentes exportados e inyección SQL local",
+                  "status": "Eliminated",
+                  "severity": "Medium",
+                  "type": "Elevation of privilege",
+                  "description": "R-11 · Componentes exportados e inyección SQL local (M8/M4:2024). Activos: A-07, A-13. Riesgo inherente P3×I3 = 9; DREAD 7.0. Evidencia en la línea base v1.0: MobSF; Semgrep.",
+                  "mitigation": "Tratamiento: Eliminar (Software; impacto Legal). Control: se retiran SoporteActivity y ExportProvider; consultas parametrizadas. Riesgo residual P1×I2 = 2. Efectividad verificada en el pipeline (casos de abuso, pruebas y análisis de la v2.0; job «Validación técnica»).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 3,
+                  "score": "7.0"
+                },
+                {
+                  "id": "6c81ca94-b0d5-5ea5-8804-5b0525b5d1ee",
+                  "title": "Tokens y contraseñas en Logcat",
+                  "status": "Eliminated",
+                  "severity": "Medium",
+                  "type": "Information disclosure",
+                  "description": "R-12 · Tokens y contraseñas en Logcat (M9:2024). Activos: A-04, A-07. Riesgo inherente P3×I3 = 9; DREAD 6.8. Evidencia en la línea base v1.0: Semgrep kt-registro-de-secretos.",
+                  "mitigation": "Tratamiento: Eliminar (Software; impacto Legal). Control: se elimina el registro; R8 suprime Log.d/i/v. Riesgo residual P1×I2 = 2. Efectividad verificada en el pipeline (casos de abuso, pruebas y análisis de la v2.0; job «Validación técnica»).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 4,
+                  "score": "6.8"
+                },
+                {
+                  "id": "44a29e07-cfed-5f3d-92a5-83307ae6f387",
+                  "title": "Ejecución en dispositivo con root o Android antiguo",
+                  "status": "Accepted",
+                  "severity": "Medium",
+                  "type": "Tampering",
+                  "description": "R-19 · Uso de la app en Android antiguo o con root (M8:2024). Activos: A-13. Riesgo inherente P3×I3 = 9. Evidencia en la línea base v1.0: MobSF (minSdk 26, advertencia).",
+                  "mitigation": "Tratamiento: Aceptar (Técnico; impacto Reputacional). Control: detección local de root/depurador y bloqueo de operaciones; atestación Play Integrity en el roadmap. Riesgo residual P2×I3 = 6. Efectividad verificada en el pipeline (casos de abuso, pruebas y análisis de la v2.0; job «Validación técnica»).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 5,
+                  "score": ""
+                }
+              ],
+              "hasOpenThreats": false,
+              "privilegeLevel": "",
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": true,
+              "isWebApplication": false
+            }
+          },
+          {
+            "position": {
+              "x": 80,
+              "y": 470
+            },
+            "size": {
+              "width": 190,
+              "height": 80
+            },
+            "attrs": {
+              "text": {
+                "text": "Android Keystore\n(token de refresco cifrado)"
+              },
+              "topLine": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "strokeDasharray": null
+              },
+              "bottomLine": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "store",
+            "zIndex": 5,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "a25a6426-215e-56f3-a1b1-9e310ec7ecb7"
+                },
+                {
+                  "group": "right",
+                  "id": "58fe17b2-7608-5336-8a32-a5a72ef9bc71"
+                },
+                {
+                  "group": "bottom",
+                  "id": "322e0a14-f475-5f12-90bb-e8d025bd8a8f"
+                },
+                {
+                  "group": "left",
+                  "id": "4d7fc0dd-8ed8-50c1-8265-a8f83374c477"
+                }
+              ]
+            },
+            "id": "2811c3d1-343e-516b-8cfe-7d6685a291e9",
+            "data": {
+              "name": "Android Keystore\n(token de refresco cifrado)",
+              "description": "",
+              "type": "tm.Store",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [
+                {
+                  "id": "7b1744a2-e011-51d8-b752-da8782d3f354",
+                  "title": "Tokens en texto plano y copia de seguridad",
+                  "status": "Mitigated",
+                  "severity": "High",
+                  "type": "Information disclosure",
+                  "description": "R-08 · Tokens en texto plano en el dispositivo y copia de seguridad habilitada (M9:2024). Activos: A-04, A-13. Riesgo inherente P3×I4 = 12; DREAD 7.2. Evidencia en la línea base v1.0: Semgrep; MobSF.",
+                  "mitigation": "Tratamiento: Mitigar (Software; impacto Legal). Control: AES-256-GCM con clave del Android Keystore ligada a biometría; allowBackup=false; reglas de extracción. Riesgo residual P1×I3 = 3. Efectividad verificada en el pipeline (casos de abuso, pruebas y análisis de la v2.0; job «Validación técnica»).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 6,
+                  "score": "7.2"
+                }
+              ],
+              "hasOpenThreats": false,
+              "isALog": false,
+              "storesCredentials": true,
+              "isEncrypted": true,
+              "isSigned": false,
+              "storesInventory": false
+            }
+          },
+          {
+            "position": {
+              "x": 430,
+              "y": 250
+            },
+            "size": {
+              "width": 110,
+              "height": 110
+            },
+            "attrs": {
+              "text": {
+                "text": "API Gateway + WAF"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "zIndex": 5,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "f4dc4319-96f5-5601-bcca-41c4bc589861"
+                },
+                {
+                  "group": "right",
+                  "id": "be67fc6b-0e0f-5dfa-bbb8-02b8c3f8b9fe"
+                },
+                {
+                  "group": "bottom",
+                  "id": "277ceb44-96c7-5f9d-b050-f355f977b3c8"
+                },
+                {
+                  "group": "left",
+                  "id": "f26a5ab5-3a12-59f2-92f2-f1ddcf89da70"
+                }
+              ]
+            },
+            "id": "2525110d-2a0b-51f4-b463-83694bdc5336",
+            "data": {
+              "name": "API Gateway + WAF",
+              "description": "ALB + AWS WAF (cloud) · NGINX + ModSecurity + OWASP CRS (laboratorio); TLS 1.3; limitación de tasa",
+              "type": "tm.Process",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [
+                {
+                  "id": "91aa9474-4fa9-56f1-a5ae-ce625f2ab314",
+                  "title": "Inyección y ataques web sin WAF bloqueante",
+                  "status": "Mitigated",
+                  "severity": "High",
+                  "type": "Tampering",
+                  "description": "R-14 · Ataques de inyección sin WAF bloqueante en el perímetro (OWASP Top 10 A03). Activos: A-08, A-09. Riesgo inherente P4×I4 = 16; DREAD 8.0. Evidencia en la línea base v1.0: waf_pruebas.py (0/9 → 8/9).",
+                  "mitigation": "Tratamiento: Mitigar (Seguridad; impacto Operacional). Control: ModSecurity + OWASP CRS en modo On; AWS WAF con reglas administradas; política OPA P-04. Riesgo residual P2×I3 = 6. Efectividad verificada en el pipeline (casos de abuso, pruebas y análisis de la v2.0; job «Validación técnica»).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 7,
+                  "score": "8.0"
+                }
+              ],
+              "hasOpenThreats": false
+            }
+          },
+          {
+            "position": {
+              "x": 700,
+              "y": 110
+            },
+            "size": {
+              "width": 110,
+              "height": 110
+            },
+            "attrs": {
+              "text": {
+                "text": "api-banca"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "zIndex": 5,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "1f31e072-548c-512a-8bd7-72c60b0968df"
+                },
+                {
+                  "group": "right",
+                  "id": "d3fbd616-b539-52c3-bbaa-16fd0d2d79b4"
+                },
+                {
+                  "group": "bottom",
+                  "id": "e656a42a-6fd3-5e92-85e1-5656d8a929dd"
+                },
+                {
+                  "group": "left",
+                  "id": "98987f31-d15d-5d17-bc3e-b5efac4012ae"
+                }
+              ]
+            },
+            "id": "e94850b0-6152-5726-8315-7ef95a6c6e71",
+            "data": {
+              "name": "api-banca",
+              "description": "FastAPI; RS256/JWKS; cuenta_propia(); exigir_rol(); transferencias en dos pasos; protección en ejecución",
+              "type": "tm.Process",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [
+                {
+                  "id": "f6e50989-ef09-51a1-b1b2-535efe0d26dc",
+                  "title": "BOLA: acceso a cuentas y operaciones ajenas",
+                  "status": "Mitigated",
+                  "severity": "Critical",
+                  "type": "Information disclosure",
+                  "description": "R-01 · BOLA en cuentas y movimientos (acceso a cuentas ajenas por ID) (API1:2023). Activos: A-01, A-02, A-08. Riesgo inherente P5×I5 = 25; DREAD 8.8. Evidencia en la línea base v1.0: CA-03 y CA-15.",
+                  "mitigation": "Tratamiento: Mitigar (Software; impacto Legal / Reputacional). Control: cuenta_propia() y operacion_propia() en cada endpoint con identificador; 404 uniforme; regla Semgrep py-ruta-cuenta-sin-verificar-propiedad; regla R-02 del SIEM. Riesgo residual P1×I4 = 4. Efectividad verificada en el pipeline (casos de abuso, pruebas y análisis de la v2.0; job «Validación técnica»).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 8,
+                  "score": "8.8"
+                },
+                {
+                  "id": "ef1bfeb9-282d-5636-b3ef-8d5144e5fce8",
+                  "title": "BFLA: función administrativa sin rol",
+                  "status": "Mitigated",
+                  "severity": "Critical",
+                  "type": "Elevation of privilege",
+                  "description": "R-03 · BFLA: cliente invoca la función administrativa (API5:2023). Activos: A-01, A-08. Riesgo inherente P4×I5 = 20; DREAD 8.4. Evidencia en la línea base v1.0: CA-06 (403).",
+                  "mitigation": "Tratamiento: Mitigar (Software; impacto Legal / Reputacional). Control: exigir_rol('operador'); regla Semgrep py-ruta-admin-sin-rol. Riesgo residual P1×I4 = 4. Efectividad verificada en el pipeline (casos de abuso, pruebas y análisis de la v2.0; job «Validación técnica»).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 9,
+                  "score": "8.4"
+                },
+                {
+                  "id": "200e6111-d469-57ad-ab5d-ff0c0099eca6",
+                  "title": "Transferencias con sesión comprometida (MFA, beneficiarios, límites, alteración)",
+                  "status": "Mitigated",
+                  "severity": "Critical",
+                  "type": "Spoofing",
+                  "description": "R-04 · Transacciones con sesión comprometida: sin MFA, sin registro de beneficiarios, sin límites ni segunda confirmación (API6:2023). Activos: A-01, A-03. Riesgo inherente P4×I5 = 20; DREAD 8.2. Evidencia en la línea base v1.0: CA-02 y CA-09 a CA-16.",
+                  "mitigation": "Tratamiento: Mitigar + Transferir (Seguridad; impacto Financiero). Control: Step-up acr=2 (TOTP) para montos > Q5,000; alta de beneficiarios con MFA y enfriamiento (≤ Q1,000 la primera hora); límite de Q10,000 por operación y límite diario; segunda confirmación con huella, misma sesión y vigencia de 120 s; idempotencia; póliza de fraude para el residual. Riesgo residual P2×I4 = 8. Efectividad verificada en el pipeline (casos de abuso, pruebas y análisis de la v2.0; job «Validación técnica»).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 10,
+                  "score": "8.2"
+                },
+                {
+                  "id": "3e9974fb-2b39-58a4-bc5f-571f063e43a8",
+                  "title": "Exfiltración masiva por paginación",
+                  "status": "Mitigated",
+                  "severity": "Critical",
+                  "type": "Information disclosure",
+                  "description": "R-02 · Exfiltración masiva por paginación sin límite (API4:2023). Activos: A-02, A-08. Riesgo inherente P4×I5 = 20; DREAD 8.4. Evidencia en la línea base v1.0: CA-04 (403, 0 movimientos).",
+                  "mitigation": "Tratamiento: Mitigar (Software; impacto Legal). Control: tamano 1..50 en el contrato; parche virtual PV-01 en el WAF; regla R-04. Riesgo residual P1×I3 = 3. Efectividad verificada en el pipeline (casos de abuso, pruebas y análisis de la v2.0; job «Validación técnica»).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 11,
+                  "score": "8.4"
+                },
+                {
+                  "id": "96b92dde-b28b-581a-8ab1-5a275a088e31",
+                  "title": "Error 500 ante tokens sin kid",
+                  "status": "Mitigated",
+                  "severity": "Medium",
+                  "type": "Denial of service",
+                  "description": "R-13 · Error 500 ante tokens sin kid con JWKS remoto (API8:2023). Activos: A-08. Riesgo inherente P4×I2 = 8; DREAD 7.6. Evidencia en la línea base v1.0: CA-07 en v1.0 (HTTP 500).",
+                  "mitigation": "Tratamiento: Mitigar (Software; impacto Operacional). Control: captura de PyJWTError; prueba de regresión test_jwks_remoto.py. Riesgo residual P1×I1 = 1. Efectividad verificada en el pipeline (casos de abuso, pruebas y análisis de la v2.0; job «Validación técnica»).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 12,
+                  "score": "7.6"
+                },
+                {
+                  "id": "b270d66e-b6c2-51c4-a9ea-f7c36dad9eba",
+                  "title": "Consulta de saldo sin autenticación",
+                  "status": "Avoided",
+                  "severity": "Medium",
+                  "type": "Information disclosure",
+                  "description": "R-20 · Consulta de saldo sin autenticación (widget de acceso rápido propuesto) (API2:2023). Activos: A-01. Riesgo inherente P3×I3 = 9. Evidencia en la línea base v1.0: Decisión de diseño.",
+                  "mitigation": "Tratamiento: Evitar (Seguridad; impacto Legal). Control: la funcionalidad no se implementa; toda consulta exige token válido. Riesgo evitado: la funcionalidad no se implementa. Efectividad verificada en el pipeline (casos de abuso, pruebas y análisis de la v2.0; job «Validación técnica»).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 13,
+                  "score": ""
+                },
+                {
+                  "id": "2bcc5ed8-e54e-5671-8777-aa6650d55da2",
+                  "title": "Dependencias vulnerables y cadena de suministro",
+                  "status": "Mitigated",
+                  "severity": "High",
+                  "type": "Tampering",
+                  "description": "R-17 · Dependencias vulnerables y cadena de suministro (A06:2021). Activos: A-07, A-08, A-11. Riesgo inherente P3×I4 = 12; DREAD 7.2. Evidencia en la línea base v1.0: pip-audit 0; Trivy 0 en el APK.",
+                  "mitigation": "Tratamiento: Mitigar + Aceptar (Software; impacto Operacional). Control: versiones fijadas con hash; pip-audit y Trivy; SBOM; acciones fijadas por SHA. Riesgo residual P2×I3 = 6. Efectividad verificada en el pipeline (casos de abuso, pruebas y análisis de la v2.0; job «Validación técnica»).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 14,
+                  "score": "7.2"
+                }
+              ],
+              "hasOpenThreats": false
+            }
+          },
+          {
+            "position": {
+              "x": 850,
+              "y": 260
+            },
+            "size": {
+              "width": 100,
+              "height": 100
+            },
+            "attrs": {
+              "text": {
+                "text": "Monitor SIEM"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "zIndex": 5,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "8cba0e3f-4111-55db-83ec-26d666905853"
+                },
+                {
+                  "group": "right",
+                  "id": "017b8539-74b2-5c1f-845e-bfbf59874fae"
+                },
+                {
+                  "group": "bottom",
+                  "id": "42d9a2ff-cd7c-58bc-83c1-e8e39d6009ae"
+                },
+                {
+                  "group": "left",
+                  "id": "35fb81d7-c4b6-5cf4-b5eb-7f052cf80c4d"
+                }
+              ]
+            },
+            "id": "0a00ffb9-af1f-5f04-8b57-705ff660c83f",
+            "data": {
+              "name": "Monitor SIEM",
+              "description": "Correlación de eventos (reglas R-01 a R-10)",
+              "type": "tm.Process",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [
+                {
+                  "id": "bdab1c3c-f6f0-584b-a532-6723435cebb3",
+                  "title": "Detección tardía y repudio de operaciones",
+                  "status": "Mitigated",
+                  "severity": "High",
+                  "type": "Repudiation",
+                  "description": "R-16 · Detección tardía de incidentes (sin correlación de eventos) (API10/ASVS V7). Activos: A-05, A-12. Riesgo inherente P4×I4 = 16; DREAD 7.4. Evidencia en la línea base v1.0: 1 alerta en v1.0 → 7 en v2.0.",
+                  "mitigation": "Tratamiento: Mitigar (Seguridad; impacto Operacional / Legal). Control: eventos JSON en API, gateway y Keycloak; 10 reglas de correlación (incluidas transferencia alterada, destino no registrado y alta de beneficiario sin MFA); CloudTrail y GuardDuty. Riesgo residual P2×I3 = 6. Efectividad verificada en el pipeline (casos de abuso, pruebas y análisis de la v2.0; job «Validación técnica»).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 15,
+                  "score": "7.4"
+                }
+              ],
+              "hasOpenThreats": false
+            }
+          },
+          {
+            "position": {
+              "x": 1070,
+              "y": 110
+            },
+            "size": {
+              "width": 190,
+              "height": 80
+            },
+            "attrs": {
+              "text": {
+                "text": "RDS PostgreSQL\n(cuentas y movimientos)"
+              },
+              "topLine": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "strokeDasharray": null
+              },
+              "bottomLine": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "store",
+            "zIndex": 5,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "3f5662b4-b3eb-550d-b383-d56e5398e832"
+                },
+                {
+                  "group": "right",
+                  "id": "cd22a0e3-b8b9-5533-a819-6164229c0ef2"
+                },
+                {
+                  "group": "bottom",
+                  "id": "9dac8dd1-3c9c-5d72-b77a-00e912ee793a"
+                },
+                {
+                  "group": "left",
+                  "id": "dc4b7708-fd7c-5553-b3df-d105aa9f9283"
+                }
+              ]
+            },
+            "id": "27a2347b-93cf-5d0a-a46d-126c9757896a",
+            "data": {
+              "name": "RDS PostgreSQL\n(cuentas y movimientos)",
+              "description": "",
+              "type": "tm.Store",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [
+                {
+                  "id": "646f18a6-80b6-5287-8af6-0cdfaca13ebd",
+                  "title": "Base de datos pública y sin cifrado",
+                  "status": "Mitigated",
+                  "severity": "Critical",
+                  "type": "Information disclosure",
+                  "description": "R-15 · Configuración cloud insegura (SSH abierto, RDS público sin cifrar, S3 público, IAM *) (API8:2023). Activos: A-01, A-14. Riesgo inherente P4×I5 = 20; DREAD 9.2. Evidencia en la línea base v1.0: Checkov 15/33 → 238/6.",
+                  "mitigation": "Tratamiento: Mitigar (Cloud; impacto Legal / Financiero). Control: Terraform por capas; KMS; IAM de mínimo privilegio; Checkov con hard-fail-on. Riesgo residual P1×I4 = 4. Efectividad verificada en el pipeline (casos de abuso, pruebas y análisis de la v2.0; job «Validación técnica»).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 16,
+                  "score": "9.2"
+                },
+                {
+                  "id": "1a3d0c88-a9f1-512b-9440-363aaecdda4f",
+                  "title": "Indisponibilidad del proveedor cloud",
+                  "status": "Transferred",
+                  "severity": "High",
+                  "type": "Denial of service",
+                  "description": "R-18 · Indisponibilidad o incidente del proveedor cloud (-). Activos: A-14. Riesgo inherente P2×I5 = 10. Evidencia en la línea base v1.0: Terraform multi_az.",
+                  "mitigation": "Tratamiento: Transferir (Cloud; impacto Operacional / Financiero). Control: modelo de responsabilidad compartida y SLA del proveedor; multi-AZ; póliza de ciberriesgo. Riesgo residual P1×I5 = 5. Efectividad verificada en el pipeline (casos de abuso, pruebas y análisis de la v2.0; job «Validación técnica»).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 17,
+                  "score": ""
+                }
+              ],
+              "hasOpenThreats": false,
+              "isALog": false,
+              "storesCredentials": false,
+              "isEncrypted": true,
+              "isSigned": false,
+              "storesInventory": false
+            }
+          },
+          {
+            "position": {
+              "x": 1070,
+              "y": 270
+            },
+            "size": {
+              "width": 190,
+              "height": 80
+            },
+            "attrs": {
+              "text": {
+                "text": "Registros de auditoría\n(CloudWatch, S3)"
+              },
+              "topLine": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "strokeDasharray": null
+              },
+              "bottomLine": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "store",
+            "zIndex": 5,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "f05d56dc-280c-5789-a0c6-bbf64d2f09b9"
+                },
+                {
+                  "group": "right",
+                  "id": "ffa32a19-4cd1-586d-b50b-0de93a534c82"
+                },
+                {
+                  "group": "bottom",
+                  "id": "7005c245-ae82-53c9-832a-0b0b7a3917dd"
+                },
+                {
+                  "group": "left",
+                  "id": "77d691fb-0913-561c-9a5a-a53999e86bb2"
+                }
+              ]
+            },
+            "id": "28b7dcd3-e89a-5ad4-af7e-b5f1c9a9d498",
+            "data": {
+              "name": "Registros de auditoría\n(CloudWatch, S3)",
+              "description": "",
+              "type": "tm.Store",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [],
+              "hasOpenThreats": false,
+              "isALog": true,
+              "storesCredentials": false,
+              "isEncrypted": true,
+              "isSigned": true,
+              "storesInventory": false
+            }
+          },
+          {
+            "position": {
+              "x": 760,
+              "y": 490
+            },
+            "size": {
+              "width": 110,
+              "height": 110
+            },
+            "attrs": {
+              "text": {
+                "text": "Proveedor de identidad\n(Cognito / Keycloak)"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "zIndex": 5,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "8d39c6e7-5971-5fc8-ba25-6b42d03aaa50"
+                },
+                {
+                  "group": "right",
+                  "id": "a074c8fd-3a1c-514c-8f11-919af07644a5"
+                },
+                {
+                  "group": "bottom",
+                  "id": "0d05d956-f465-5e5e-9c12-92234e96ab83"
+                },
+                {
+                  "group": "left",
+                  "id": "6ac99b59-8207-5809-92ac-e9bc9615a02f"
+                }
+              ]
+            },
+            "id": "2e766d97-555b-5480-bb4f-553b408f2713",
+            "data": {
+              "name": "Proveedor de identidad\n(Cognito / Keycloak)",
+              "description": "OIDC; PKCE S256 obligatorio; MFA TOTP con step-up (acr 2); bloqueo por fuerza bruta",
+              "type": "tm.Process",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [
+                {
+                  "id": "afed80d8-0477-56ea-ac1c-73236db274ff",
+                  "title": "Fuerza bruta y relleno de credenciales",
+                  "status": "Mitigated",
+                  "severity": "Critical",
+                  "type": "Spoofing",
+                  "description": "R-05 · Fuerza bruta y relleno de credenciales en el inicio de sesión (API2:2023). Activos: A-03, A-10. Riesgo inherente P5×I4 = 20; DREAD 9.0. Evidencia en la línea base v1.0: CA-01 y CA-01b.",
+                  "mitigation": "Tratamiento: Mitigar (Seguridad; impacto Financiero / Reputacional). Control: bloqueo temporal de Keycloak (5 fallos); limitación de tasa del gateway; regla R-01; política de contraseñas de 12 caracteres. Riesgo residual P2×I3 = 6. Efectividad verificada en el pipeline (casos de abuso, pruebas y análisis de la v2.0; job «Validación técnica»).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 18,
+                  "score": "9.0"
+                },
+                {
+                  "id": "c620d5f7-ebe3-57f6-bdb2-e49374f60cfb",
+                  "title": "Interceptación del código de autorización",
+                  "status": "Mitigated",
+                  "severity": "High",
+                  "type": "Spoofing",
+                  "description": "R-07 · Interceptación del código de autorización (PKCE no obligatorio) (M3:2024). Activos: A-04, A-10. Riesgo inherente P3×I4 = 12; DREAD 6.2. Evidencia en la línea base v1.0: CA-05a y CA-05b.",
+                  "mitigation": "Tratamiento: Mitigar (Seguridad; impacto Financiero). Control: PKCE S256 obligatorio en el cliente (RFC 7636); navegador del sistema (RFC 8252). Riesgo residual P1×I4 = 4. Efectividad verificada en el pipeline (casos de abuso, pruebas y análisis de la v2.0; job «Validación técnica»).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 19,
+                  "score": "6.2"
+                }
+              ],
+              "hasOpenThreats": false
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "Credenciales y aprobación",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": 0.5
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "Credenciales y aprobación",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "UI",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "a290d215-0265-544f-b61b-7fdfffacc84c",
+            "source": {
+              "cell": "3a256d5e-5211-5410-89d6-7f550fb05ec3"
+            },
+            "target": {
+              "cell": "017a4036-b165-5f62-97d1-47b8e99fe38a"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "Token de refresco cifrado",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": 0.5
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "Token de refresco cifrado",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": true,
+              "isPublicNetwork": false,
+              "protocol": "Keystore API",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "2c83e34d-f653-53bc-aed4-00dc77225de5",
+            "source": {
+              "cell": "017a4036-b165-5f62-97d1-47b8e99fe38a"
+            },
+            "target": {
+              "cell": "2811c3d1-343e-516b-8cfe-7d6685a291e9"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "API REST (TLS 1.3, pin SPKI, Bearer JWT)",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": 0.5
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "API REST (TLS 1.3, pin SPKI, Bearer JWT)",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": true,
+              "isPublicNetwork": true,
+              "protocol": "HTTPS",
+              "threats": [
+                {
+                  "id": "6eb4f861-2443-54af-af65-e7003c3ba42c",
+                  "title": "Intermediario (MITM) por validación TLS desactivada",
+                  "status": "Mitigated",
+                  "severity": "Critical",
+                  "type": "Information disclosure",
+                  "description": "R-09 · Intermediario (MITM): validación TLS desactivada, tráfico en claro y CA de usuario (M5:2024). Activos: A-04, A-07. Riesgo inherente P4×I5 = 20; DREAD 8.0. Evidencia en la línea base v1.0: Nmap ssl-enum-ciphers; MobSF.",
+                  "mitigation": "Tratamiento: Mitigar (Técnico; impacto Financiero / Legal). Control: TLS 1.3 en el gateway; fijación SPKI con pin de respaldo; sin cleartext; solo CA del sistema. Riesgo residual P1×I4 = 4. Efectividad verificada en el pipeline (casos de abuso, pruebas y análisis de la v2.0; job «Validación técnica»).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 20,
+                  "score": "8.0"
+                }
+              ],
+              "isTrustBoundary": false
+            },
+            "id": "6d39b4e4-2fb5-502c-8670-a31868c93dfe",
+            "source": {
+              "cell": "017a4036-b165-5f62-97d1-47b8e99fe38a"
+            },
+            "target": {
+              "cell": "2525110d-2a0b-51f4-b463-83694bdc5336"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "Authorization Code + PKCE (navegador)",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": 0.5
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "Authorization Code + PKCE (navegador)",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": true,
+              "protocol": "HTTPS",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "1b1e99af-277b-53fd-ab77-90db1502d1d6",
+            "source": {
+              "cell": "017a4036-b165-5f62-97d1-47b8e99fe38a"
+            },
+            "target": {
+              "cell": "2525110d-2a0b-51f4-b463-83694bdc5336"
+            },
+            "vertices": [
+              {
+                "x": 330,
+                "y": 420
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "Solicitudes filtradas",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": 0.5
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "Solicitudes filtradas",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": false,
+              "protocol": "HTTP privado",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "64c870aa-1f8b-52c9-bb3d-1f0cd1c59199",
+            "source": {
+              "cell": "2525110d-2a0b-51f4-b463-83694bdc5336"
+            },
+            "target": {
+              "cell": "e94850b0-6152-5726-8315-7ef95a6c6e71"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "OIDC /auth /token",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": 0.5
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "OIDC /auth /token",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": false,
+              "protocol": "HTTPS",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "5c2b9ab5-85ac-5788-8c76-d1dc7ecba4a1",
+            "source": {
+              "cell": "2525110d-2a0b-51f4-b463-83694bdc5336"
+            },
+            "target": {
+              "cell": "2e766d97-555b-5480-bb4f-553b408f2713"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "SQL parametrizado (TLS)",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": 0.5
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "SQL parametrizado (TLS)",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": false,
+              "protocol": "PostgreSQL/TLS",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "1140daab-8c16-55c0-9c39-fe8c31d5b412",
+            "source": {
+              "cell": "e94850b0-6152-5726-8315-7ef95a6c6e71"
+            },
+            "target": {
+              "cell": "27a2347b-93cf-5d0a-a46d-126c9757896a"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "JWKS",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": 0.5
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "JWKS",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": false,
+              "protocol": "HTTPS",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "45461836-41d2-58fd-bd3c-b66b7977eeb6",
+            "source": {
+              "cell": "e94850b0-6152-5726-8315-7ef95a6c6e71"
+            },
+            "target": {
+              "cell": "2e766d97-555b-5480-bb4f-553b408f2713"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "Eventos de seguridad",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": 0.5
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "Eventos de seguridad",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": false,
+              "protocol": "JSON",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "f6d475b9-4e41-589b-abfb-df05127b3182",
+            "source": {
+              "cell": "e94850b0-6152-5726-8315-7ef95a6c6e71"
+            },
+            "target": {
+              "cell": "28b7dcd3-e89a-5ad4-af7e-b5f1c9a9d498"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "Registro de acceso y auditoría WAF",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": 0.5
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "Registro de acceso y auditoría WAF",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": false,
+              "protocol": "JSON",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "fc1607ea-e20e-5ab8-bf0b-34d3244fe1a5",
+            "source": {
+              "cell": "2525110d-2a0b-51f4-b463-83694bdc5336"
+            },
+            "target": {
+              "cell": "28b7dcd3-e89a-5ad4-af7e-b5f1c9a9d498"
+            },
+            "vertices": [
+              {
+                "x": 600,
+                "y": 400
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "Eventos de autenticación",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": 0.5
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "Eventos de autenticación",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": false,
+              "protocol": "JSON",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "e4dcf147-a4d4-528e-af4c-c21ceefc2c2f",
+            "source": {
+              "cell": "2e766d97-555b-5480-bb4f-553b408f2713"
+            },
+            "target": {
+              "cell": "28b7dcd3-e89a-5ad4-af7e-b5f1c9a9d498"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "Correlación",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": 0.5
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "Correlación",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": false,
+              "protocol": "JSON",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "87eded0b-c434-5545-900a-66df42022e92",
+            "source": {
+              "cell": "28b7dcd3-e89a-5ad4-af7e-b5f1c9a9d498"
+            },
+            "target": {
+              "cell": "0a00ffb9-af1f-5f04-8b57-705ff660c83f"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "Consulta administrativa",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": 0.5
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "Consulta administrativa",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": true,
+              "protocol": "HTTPS",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "b735c758-8560-585d-9da6-56cefe552f00",
+            "source": {
+              "cell": "c400a364-617f-5981-8edb-f564c6d6fcd3"
+            },
+            "target": {
+              "cell": "2525110d-2a0b-51f4-b463-83694bdc5336"
+            },
+            "vertices": []
+          }
+        ]
+      }
+    ],
+    "diagramTop": 1,
+    "reviewer": "Ing. Rafael Alejandro Mejicanos Juárez",
+    "threatTop": 20
+  }
+}

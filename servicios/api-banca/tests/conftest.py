@@ -38,7 +38,8 @@ def h(usuario="ana", **kw):
 def _settings(tmp_path, **cambios):
     base = dict(issuer=ISS, audience="api-banca", jwks_url=None, jwks_json=JWKS, db_path=str(tmp_path / "b.db"),
                 eventos_path=str(tmp_path / "eventos.jsonl"), limite_mfa=5000.0, limite_diario=20000.0, max_pagina=50,
-                umbral_denegaciones=5, ventana_seg=60, bloqueo_seg=900)
+                umbral_denegaciones=5, ventana_seg=60, bloqueo_seg=900, limite_operacion=10000.0,
+                limite_enfriamiento=1000.0, espera_beneficiario_seg=3600, vigencia_confirmacion_seg=120)
     base.update(cambios)
     return Settings(**base)
 
@@ -55,10 +56,10 @@ def client(cfg):
 
 @pytest.fixture()
 def client_vulnerable(tmp_path):
-    from app.routers import transferencias
     from lab_vulnerable.router_vulnerable import router
+    from lab_vulnerable.transferencia_directa import router as transferencia_directa
     (tmp_path / "v").mkdir()
-    return TestClient(create_app(_settings(tmp_path / "v"), (router, transferencias.router)))
+    return TestClient(create_app(_settings(tmp_path / "v"), (router, transferencia_directa)))
 
 
 def eventos(cfg):

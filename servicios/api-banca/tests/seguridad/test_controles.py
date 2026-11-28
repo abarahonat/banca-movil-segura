@@ -101,8 +101,14 @@ def test_sin_clave_idempotencia(client):
 
 # ---------- Reglas de negocio de transferencias ----------
 def _transferir(client, usuario="ana", monto=100, acr="1", clave=None, origen=1, destino="ATL-2002-0001"):
-    return client.post("/v1/transferencias", headers={**h(usuario, acr=acr), "Idempotency-Key": clave or _clave()},
-                       json={"cuenta_origen_id": origen, "cuenta_destino": destino, "monto": monto, "concepto": "pago servicios"})
+    """Flujo completo de la app: preparar (202) y confirmar (201) con los mismos datos y la huella recibida."""
+    cuerpo = {"cuenta_origen_id": origen, "cuenta_destino": destino, "monto": monto, "concepto": "pago servicios"}
+    cab = h(usuario, acr=acr)
+    r = client.post("/v1/transferencias", headers={**cab, "Idempotency-Key": clave or _clave()}, json=cuerpo)
+    if r.status_code != 202:
+        return r
+    return client.post(f"/v1/transferencias/{r.json()['id_operacion']}/confirmar", headers=cab,
+                       json={**cuerpo, "huella": r.json()["huella"]})
 
 
 def test_transferencia_legitima_y_saldos(client):
@@ -119,9 +125,10 @@ def test_monto_alto_sin_mfa_rechazado(client):
 
 
 def test_idempotencia_no_duplica_debito(client):
+    """Un reintento con la misma Idempotency-Key devuelve la misma operación y no vuelve a debitar."""
     clave = _clave()
-    a, b = _transferir(client, monto=100, clave=clave), _transferir(client, monto=100, clave=clave)
-    assert a.status_code == 201 and b.status_code == 201 and a.json()["id"] == b.json()["id"]
+    assert _transferir(client, monto=100, clave=clave).status_code == 201
+    assert _transferir(client, monto=100, clave=clave).status_code == 409     # ya confirmada: no se ejecuta de nuevo
     assert client.get("/v1/cuentas/1", headers=h("ana")).json()["saldo"] == "12400.00"
 
 
@@ -163,3 +170,13 @@ def test_eventos_sin_tokens(client, cfg):
 def test_cabeceras(client):
     r = client.get("/salud")
     assert r.headers["x-content-type-options"] == "nosniff" and r.headers["cache-control"] == "no-store"
+
+
+def test_todos_los_endpoints_de_negocio_exigen_token(client):
+    """R-20 (riesgo evitado): no existe ninguna ruta /v1 que responda sin autenticación."""
+    rutas = {p: ops for p, ops in client.app.openapi()["paths"].items() if p.startswith("/v1/")}
+    assert sum(len(ops) for ops in rutas.values()) >= 8
+    for p, ops in rutas.items():
+        ruta = p.replace("{cuenta_id}", "1").replace("{op_id}", "00000000-0000-0000-0000-000000000000")
+        for m in ops:
+            assert client.request(m.upper(), ruta).status_code == 401, (m, ruta)

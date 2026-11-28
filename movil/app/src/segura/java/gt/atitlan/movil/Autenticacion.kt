@@ -29,13 +29,17 @@ object Autenticacion {
 
     private fun servicio(a: Activity) = servicio ?: AuthorizationService(a.applicationContext).also { servicio = it }
 
-    fun iniciar(a: Activity, alTerminar: (Boolean) -> Unit) {
+    /** Autenticación reforzada (step-up): solicita al IdP el nivel 2 (contraseña + TOTP) antes de una operación sensible. */
+    fun reforzar(a: Activity, alTerminar: (Boolean) -> Unit) = iniciar(a, "2", alTerminar)
+
+    fun iniciar(a: Activity, nivel: String? = null, alTerminar: (Boolean) -> Unit) {
         AuthorizationServiceConfiguration.fetchFromIssuer(Uri.parse(BuildConfig.EMISOR)) { cfg, _ ->
             if (cfg == null) return@fetchFromIssuer alTerminar(false)
             estado = AuthState(cfg)
             // AppAuth genera el code_verifier aleatorio y envía code_challenge con el método S256.
             val solicitud = AuthorizationRequest.Builder(cfg, CLIENTE, ResponseTypeValues.CODE, Uri.parse(REDIRECCION))
                 .setScope("openid")
+                .apply { if (nivel != null) setAdditionalParameters(mapOf("acr_values" to nivel)) }
                 .build()
             @Suppress("DEPRECATION")
             a.startActivityForResult(servicio(a).getAuthorizationRequestIntent(solicitud), SOLICITUD)

@@ -64,3 +64,30 @@ reglas:
     ventana_seg: 60
     severidad: media
     referencia: "OWASP API2:2023"
+  - id: R-08
+    nombre: Transferencia alterada después de su autorización
+    fuente: api
+    filtro: {evento: transferencia_alterada}
+    agrupar_por: [usuario]
+    umbral: 1
+    ventana_seg: 300
+    severidad: critica
+    referencia: "OWASP API6:2023; caso de abuso CA-11 (manipulación en tránsito o malware)"
+  - id: R-09
+    nombre: Intento de transferencia a cuenta no registrada
+    fuente: api
+    filtro: {evento: destino_no_registrado}
+    agrupar_por: [usuario]
+    umbral: 1
+    ventana_seg: 300
+    severidad: alta
+    referencia: "OWASP API6:2023; caso de abuso CA-09 (sesión comprometida)"
+  - id: R-10
+    nombre: Alta de beneficiario sin autenticación reforzada
+    fuente: api
+    filtro: {evento: operacion_sin_mfa, accion: registro_beneficiario}
+    agrupar_por: [usuario]
+    umbral: 1
+    ventana_seg: 300
+    severidad: alta
+    referencia: "OWASP API6:2023; caso de abuso CA-10 (sesión comprometida)"

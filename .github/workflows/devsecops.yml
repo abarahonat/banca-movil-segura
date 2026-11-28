@@ -55,15 +55,18 @@ jobs:
         working-directory: servicios/api-banca
         run: |
           pip install --require-hashes -r requirements.txt -r requirements-dev.txt
-          python -m pytest -v -p no:warnings --cov=app --cov-report=term
+          python -m pytest -v -p no:warnings --cov=app --cov-report=term --junitxml=../../resultados/junit-seguridad.xml
       - name: api-banca · reproducción de H-01..H-03 en la variante v1.0 aislada (informativo)
         working-directory: servicios/api-banca
-        run: python -m pytest -v -p no:warnings tests/lab
+        run: python -m pytest -v -p no:warnings tests/lab --junitxml=../../resultados/junit-lab.xml
       - name: monitor · reglas de correlación (BLOQUEANTE)
         working-directory: servicios/monitor
         run: |
           pip install --require-hashes -r requirements.txt pytest
           python -m pytest -v -p no:warnings tests
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: resultados-pruebas, path: resultados/, retention-days: 7 }
 
   sast:
     name: "Puerta 2 · SAST (Semgrep) backend y móvil"
@@ -106,6 +109,9 @@ jobs:
             --json-output=reportes/semgrep-v2.json --sarif-output=reportes/semgrep-v2.sarif \
             movil/app/src/segura movil/app/src/main servicios/api-banca/app servicios/monitor/app
           python scripts/gates/semgrep_gate.py reportes/semgrep-v2.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: resultados-sast, path: "reportes/semgrep-v*.json", retention-days: 7 }
 
   secretos:
     name: "Puerta 3 · secretos en el repositorio (Gitleaks)"
@@ -133,9 +139,11 @@ jobs:
       - name: pip-audit de api-banca y monitor (BLOQUEANTE)
         run: |
           pip install "pip-audit==${PIP_AUDIT_VERSION}" "cyclonedx-bom==${CYCLONEDX_VERSION}"
+          mkdir -p resultados
           estado=0
           for s in api-banca monitor; do
             echo "== $s"; pip-audit -r servicios/$s/requirements.txt --require-hashes --desc on || estado=1
+            pip-audit -r servicios/$s/requirements.txt --require-hashes -f json -o resultados/pip-audit-$s.json > /dev/null 2>&1 || true
           done
           exit $estado
       - name: SBOM CycloneDX de api-banca
@@ -143,6 +151,10 @@ jobs:
           python -m venv /tmp/api && /tmp/api/bin/pip install -q --require-hashes -r servicios/api-banca/requirements.txt
           cyclonedx-py environment --spec-version 1.6 --output-reproducible --validate --output-format JSON -o sbom-api.cdx.json /tmp/api/bin/python
           python -c "import json;d=json.load(open('sbom-api.cdx.json'));print('SBOM api-banca:',len(d['components']),'componentes');[print(' ',c['name'],c['version']) for c in d['components']]"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: resultados-sca, path: resultados/, retention-days: 7 }
 
   movil:
     name: "Puerta 5 · app Android: build, SCA y MobSF"
@@ -207,6 +219,9 @@ jobs:
           docker run -d --name mobsf -p 127.0.0.1:8000:8000 -e MOBSF_API_KEY="$MOBSF_API_KEY" "${MOBSF_IMAGE}"
           docker inspect --format '{{index .RepoDigests 0}}' "${MOBSF_IMAGE}"
           python scripts/mobsf_resumen.py apks/atitlan-v1.0.apk apks/atitlan-v2.0.apk reportes-mobsf
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: resultados-mobsf, path: "reportes-mobsf/*-scorecard.json", retention-days: 7 }
 
   contenedores:
     name: "Puerta 6 · imágenes de contenedor (Trivy)"
@@ -277,7 +292,14 @@ jobs:
         run: |
           checkov -d infra/lab_inseguro --config-file security/checkov.yaml --soft-fail --compact | grep -E "Passed checks|Check: CKV|FAILED for" || true
       - name: Checkov · arquitectura objetivo v2.0 (BLOQUEANTE para hard-fail-on)
-        run: checkov -d infra/terraform --config-file security/checkov.yaml --compact
+        run: |
+          mkdir -p resultados
+          checkov -d infra/lab_inseguro --framework terraform --quiet --soft-fail -o json > resultados/checkov-lab.json || true
+          checkov -d infra/terraform --framework terraform --quiet --soft-fail -o json > resultados/checkov-tf.json || true
+          checkov -d infra/terraform --config-file security/checkov.yaml --compact
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: resultados-iac, path: resultados/, retention-days: 7 }
       - name: OPA · pruebas de la política de despliegue
         run: opa test security/opa -v
       - name: OPA · despliegue v1.0 (informativo) y v2.0 (BLOQUEANTE)
@@ -290,8 +312,29 @@ jobs:
           echo "== v2.0"; opa eval -d security/opa/despliegue.rego -i /tmp/v2.json 'data.despliegue' --format pretty | grep -v publicos
           opa eval --fail-defined -d security/opa/despliegue.rego -i /tmp/v2.json 'data.despliegue.deny[x]' --format raw
 
+  modelo-amenazas:
+    name: "Puerta 0 · modelo de amenazas (OWASP Threat Dragon)"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      TD_COMMIT: c27988f2e69b27ff11c895309eeaf3ac638aff40   # threat-dragon v2.6.2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Regenerar el modelo desde la matriz de riesgos y verificar que coincide con el versionado
+        run: |
+          python docs/modelo-amenazas/generar_modelo.py > /tmp/modelo.json
+          diff -q /tmp/modelo.json docs/modelo-amenazas/atitlan-movil.threat-dragon.json && echo "El modelo versionado coincide con la matriz de riesgos"
+      - name: Validar con el esquema oficial de Threat Dragon v2 y la trazabilidad de riesgos (BLOQUEANTE)
+        run: |
+          mkdir -p /tmp/td && cd /tmp/td && npm init -y > /dev/null && npm install --silent --no-audit --no-fund ajv@8.20.0 ajv-formats@3.0.1
+          curl -sSfL -o esquema.json "https://raw.githubusercontent.com/OWASP/threat-dragon/${TD_COMMIT}/td.vue/src/assets/schema/threat-dragon-v2.schema.json"
+          sha256sum esquema.json
+          cd "$GITHUB_WORKSPACE" && NODE_PATH=/tmp/td/node_modules node docs/modelo-amenazas/validar_modelo.js \
+            /tmp/td/esquema.json docs/modelo-amenazas/atitlan-movil.threat-dragon.json docs/modelo-amenazas/riesgos.json
+
   dinamico:
-    name: "Puerta 8 · pentesting y casos de abuso (${{ matrix.variante }})"
+    name: "Puerta 8 · pentesting, flujos legítimos y casos de abuso (${{ matrix.variante }})"
     needs: [certificados, pruebas]
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -311,6 +354,13 @@ jobs:
             limite_mfa: "5000"
             login_tasa: "30r/m"
             login_rafaga: "30"
+          # v2.0 sin controles de borde: la autorización y las reglas de negocio deben sostenerse solas en el backend.
+          - variante: borde
+            api_target: segura
+            waf: DetectionOnly
+            limite_mfa: "5000"
+            login_tasa: "6000r/m"
+            login_rafaga: "100000"
     # La línea base v1.0 debe fallar la compuerta: su resultado se documenta y no bloquea el flujo.
     continue-on-error: ${{ matrix.variante == 'base' }}
     env:
@@ -328,7 +378,7 @@ jobs:
         with: { python-version: "${{ env.PYTHON_VERSION }}" }
       - name: Desplegar laboratorio (${{ matrix.variante }})
         run: |
-          pip install -q requests pyjwt pyyaml
+          pip install -q requests pyjwt pyyaml pyotp
           pw=$(openssl rand -hex 24); echo "::add-mask::$pw"; echo "KC_ADMIN_PASSWORD=$pw" >> "$GITHUB_ENV"
           if [ "${{ matrix.variante }}" = base ]; then
             python scripts/realm_inseguro.py identidad/realm-atitlan.json /tmp/realm-v1.json
@@ -353,7 +403,25 @@ jobs:
           nmap -Pn -p 8443 --script ssl-enum-ciphers "$IP" | grep -vE "^Starting|^Nmap done"
           curl -sI --cacert gateway/certs/ca.crt https://localhost:8443/salud | grep -iE "^HTTP|strict|server|x-content|cache"
           for v in tls1_2 tls1_3; do printf "%s: " $v; echo | openssl s_client -connect localhost:8443 -$v 2>&1 | grep -E "Protocol|alert|Cipher is" | head -2 | tr '\n' ' '; echo; done
+      - name: Caja gris · casos de abuso (BLOQUEANTE en v2.0)
+        working-directory: scripts
+        env:
+          GATEWAY: https://localhost:8443
+          LAB_CA: ${{ github.workspace }}/gateway/certs/ca.crt
+        run: |
+          mkdir -p ../evidencias
+          python casos_abuso.py --variante ${{ matrix.variante }} --salida ../evidencias/casos-${{ matrix.variante }}.json
+      - name: WAF y perímetro de aplicación
+        if: always()
+        working-directory: scripts
+        env:
+          GATEWAY: https://localhost:8443
+          LAB_CA: ${{ github.workspace }}/gateway/certs/ca.crt
+        run: |
+          sleep 45   # deja que se recupere la cuota de la zona de limitación de autenticación
+          python waf_pruebas.py --salida ../evidencias/waf-${{ matrix.variante }}.json
       - name: Caja negra · DAST (ZAP API Scan con contrato OpenAPI)
+        if: always() && matrix.variante != 'borde'
         run: |
           cd servicios/api-banca && pip install -q --require-hashes -r requirements.txt && cd ../..
           mkdir -p zap && chmod 0777 zap
@@ -382,28 +450,14 @@ jobs:
           GATEWAY: https://localhost:8443
           LAB_CA: ${{ github.workspace }}/gateway/certs/ca.crt
       - name: Triage de alertas SQLi de ZAP (reproducción de las condiciones booleanas)
-        working-directory: scripts
-        env:
-          GATEWAY: https://localhost:8443
-          LAB_CA: ${{ github.workspace }}/gateway/certs/ca.crt
-        run: python verificar_zap.py
-      - name: Caja gris · casos de abuso (BLOQUEANTE en v2.0)
+        if: always() && matrix.variante != 'borde'
         working-directory: scripts
         env:
           GATEWAY: https://localhost:8443
           LAB_CA: ${{ github.workspace }}/gateway/certs/ca.crt
         run: |
-          mkdir -p ../evidencias
-          python casos_abuso.py --variante ${{ matrix.variante }} --salida ../evidencias/casos-${{ matrix.variante }}.json
-      - name: WAF y perímetro de aplicación
-        if: always()
-        working-directory: scripts
-        env:
-          GATEWAY: https://localhost:8443
-          LAB_CA: ${{ github.workspace }}/gateway/certs/ca.crt
-        run: |
-          sleep 45   # deja que se recupere la cuota de la zona de limitación de autenticación
-          python waf_pruebas.py --salida ../evidencias/waf-${{ matrix.variante }}.json
+          sleep 65   # fin de la suspensión temporal (60 s en el laboratorio) del usuario del escaneo
+          python verificar_zap.py
       - name: SIEM · correlación de eventos (API + gateway/WAF + Keycloak)
         if: always()
         run: |
@@ -414,6 +468,7 @@ jobs:
           cd servicios/monitor && pip install -q pyyaml && python -m app.correlacion --api ../../registros/eventos-api.jsonl \
             --gateway ../../registros/acceso.jsonl --keycloak ../../registros/keycloak.jsonl \
             --reglas reglas/correlacion.yaml --salida ../../registros/alertas.jsonl
+          cp ../../registros/alertas.jsonl ../../evidencias/alertas-${{ matrix.variante }}.jsonl
           echo "--- Tablero del monitor (/alertas) ---"
           curl -s http://127.0.0.1:8090/alertas | python -c "import json,sys,collections;a=json.load(sys.stdin);print(len(a),'alertas');[print(f'  {k}: {v}') for k,v in collections.Counter(x['regla']+' '+x['nombre'] for x in a).items()]"
       - name: Registro de auditoría del WAF (reglas disparadas)
@@ -433,6 +488,31 @@ jobs:
           for (rid, msg), n in c.most_common(25):
               print(f"{rid:>7}  x{n:<3} {msg}")
           PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: "dinamico-${{ matrix.variante }}", path: evidencias/, retention-days: 7 }
       - name: Bitácora de contenedores (si falla)
         if: failure()
         run: docker compose logs --tail 80
+
+  efectividad:
+    name: "Validación técnica · efectividad de los controles por riesgo"
+    needs: [modelo-amenazas, pruebas, sast, sca, movil, politicas, dinamico]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "${{ env.PYTHON_VERSION }}" }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { path: entradas, merge-multiple: true }
+      - name: Matriz de efectividad y acta de validación técnica (BLOQUEANTE)
+        run: |
+          pip install -q pyyaml
+          ls entradas
+          python scripts/efectividad.py entradas efectividad.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: validacion-tecnica, path: efectividad.json, retention-days: 30 }

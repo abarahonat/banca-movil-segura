@@ -20,23 +20,23 @@ def quien(r):
 
 
 s = lc.sesion()
-tok = lc.iniciar_sesion("bruno")["access_token"]
+tok = lc.iniciar_sesion("carla")["access_token"]
 for campo, a, b in PARES:
     print(f"Parámetro {campo}:")
     for v in (a, b):
-        cuerpo = {"cuenta_origen_id": 3, "cuenta_destino": "ATL-1001-0001", "monto": 1, "concepto": "pago servicios"} | {campo: v}
+        cuerpo = {"cuenta_origen_id": 4, "cuenta_destino": "ATL-1001-0002", "monto": 1, "concepto": "pago servicios"} | {campo: v}
         r = lc.api(s, "POST", "/v1/transferencias", tok, headers={"Idempotency-Key": secrets.token_hex(12)}, json=cuerpo)
         print(f"   {v!r:32} → HTTP {r.status_code} · {len(r.content):5} bytes · {quien(r)}")
 for pagina in ("1 AND 1=1 -- ", "1 AND 1=2 -- "):
-    r = lc.api(s, "GET", f"/v1/cuentas/3/movimientos?pagina={pagina}&tamano=20", tok)
+    r = lc.api(s, "GET", f"/v1/cuentas/4/movimientos?pagina={pagina}&tamano=20", tok)
     print(f"Parámetro pagina {pagina!r:18} → HTTP {r.status_code} · {len(r.content):5} bytes · {quien(r)}")
 for pagina in ("1", "3-2"):
-    r = lc.api(s, "GET", f"/v1/cuentas/3/movimientos?pagina={pagina}&tamano=20", tok)
-    print(f"Expresión aritmética pagina={pagina!r:6} (bruno) → HTTP {r.status_code} · {len(r.content):5} bytes")
-carla = lc.iniciar_sesion("carla")["access_token"]
-for pagina in ("1", "3-2"):
-    r = lc.api(s, "GET", f"/v1/cuentas/4/movimientos?pagina={pagina}&tamano=20", carla)
-    print(f"Usuario del escaneo (carla) pagina={pagina!r:6} → HTTP {r.status_code} · {r.text[:60]!r}")
+    r = lc.api(s, "GET", f"/v1/cuentas/4/movimientos?pagina={pagina}&tamano=20", tok)
+    print(f"Expresión aritmética pagina={pagina!r:6} (carla) → HTTP {r.status_code} · {len(r.content):5} bytes")
+import json
+bloqueos = [json.loads(l) for l in open("../registros/eventos-api.jsonl", encoding="utf-8") if '"solicitud_bloqueada"' in l]
+print(f"Durante el escaneo, la protección en ejecución devolvió 429 a {sum(1 for e in bloqueos if e.get('usuario') == 'carla')} "
+      "solicitudes del usuario del escaneo (evento solicitud_bloqueada)")
 print("Conclusión: la diferencia entre respuestas la produce el componente que rechaza la entrada (WAF o validación),\n"
       "o la suspensión temporal del usuario del escaneo por la protección en ejecución (respuestas 429 idénticas),\n"
       "no una consulta SQL: la API solo ejecuta sentencias parametrizadas (sqlite3 con marcadores ?).")

@@ -15,10 +15,21 @@ CREATE TABLE IF NOT EXISTS transferencias (
     id INTEGER PRIMARY KEY, cliente_id INTEGER NOT NULL, origen_id INTEGER NOT NULL, destino_numero TEXT NOT NULL,
     monto_centavos INTEGER NOT NULL, concepto TEXT NOT NULL, clave_idempotencia TEXT NOT NULL,
     fecha TEXT NOT NULL DEFAULT (datetime('now')), UNIQUE (cliente_id, clave_idempotencia));
+CREATE TABLE IF NOT EXISTS beneficiarios (
+    id INTEGER PRIMARY KEY, cliente_id INTEGER NOT NULL REFERENCES clientes(id), cuenta_numero TEXT NOT NULL,
+    alias TEXT NOT NULL, creado_en REAL NOT NULL, UNIQUE (cliente_id, cuenta_numero));
+CREATE TABLE IF NOT EXISTS operaciones (
+    id TEXT PRIMARY KEY, cliente_id INTEGER NOT NULL, origen_id INTEGER NOT NULL, destino_numero TEXT NOT NULL,
+    monto_centavos INTEGER NOT NULL, concepto TEXT NOT NULL, huella TEXT NOT NULL, sid TEXT,
+    clave_idempotencia TEXT NOT NULL, creada REAL NOT NULL, expira REAL NOT NULL,
+    estado TEXT NOT NULL DEFAULT 'pendiente' CHECK (estado IN ('pendiente', 'confirmada', 'anulada', 'expirada')),
+    transferencia_id INTEGER, UNIQUE (cliente_id, clave_idempotencia));
 """
 
 CLIENTES = [("ana", "Ana Lucía Pérez", "**** ***** 0101"), ("bruno", "Bruno Estrada", "**** ***** 0202"),
             ("carla", "Carla Méndez", "**** ***** 0303")]
+# Beneficiarios registrados hace tiempo (fuera del periodo de enfriamiento).
+BENEFICIARIOS = [(1, "ATL-2002-0001", "Bruno Estrada", 0.0), (2, "ATL-1001-0001", "Ana Pérez", 0.0)]
 CUENTAS = [(1, "ATL-1001-0001", "monetaria", 1_250_000), (1, "ATL-1001-0002", "ahorro", 4_800_000),
            (2, "ATL-2002-0001", "monetaria", 930_000), (3, "ATL-3003-0001", "monetaria", 15_000_000)]
 
@@ -40,6 +51,7 @@ def inicializar(path: str) -> None:
         movs = [(c, f"2026-11-{d:02d}", f"Movimiento {d} de la cuenta {c}", (-1) ** d * 1500 * d)
                 for c in range(1, 5) for d in range(1, 121 // 4 + 1)]
         con.executemany("INSERT INTO movimientos (cuenta_id, fecha, descripcion, monto_centavos) VALUES (?, ?, ?, ?)", movs)
+        con.executemany("INSERT INTO beneficiarios (cliente_id, cuenta_numero, alias, creado_en) VALUES (?, ?, ?, ?)", BENEFICIARIOS)
         con.commit()
     con.close()
 
@@ -98,3 +110,47 @@ def ejecutar_transferencia(con, cliente_id, origen, destino, monto_centavos, con
 
 def clientes(con):
     return con.execute("SELECT id, usuario, nombre, dpi_mask FROM clientes ORDER BY id").fetchall()
+
+
+# ---- Beneficiarios ----
+def beneficiarios_de(con, cliente_id: int):
+    return con.execute("SELECT * FROM beneficiarios WHERE cliente_id = ? ORDER BY id", (cliente_id,)).fetchall()
+
+
+def beneficiario(con, cliente_id: int, numero: str):
+    return con.execute("SELECT * FROM beneficiarios WHERE cliente_id = ? AND cuenta_numero = ?", (cliente_id, numero)).fetchone()
+
+
+def registrar_beneficiario(con, cliente_id: int, numero: str, alias: str, ahora: float) -> int:
+    with con:
+        return con.execute("INSERT INTO beneficiarios (cliente_id, cuenta_numero, alias, creado_en) VALUES (?, ?, ?, ?)",
+                           (cliente_id, numero, alias, ahora)).lastrowid
+
+
+# ---- Operaciones preparadas (segunda confirmación) ----
+def crear_operacion(con, **c) -> None:
+    with con:
+        con.execute("INSERT INTO operaciones (id, cliente_id, origen_id, destino_numero, monto_centavos, concepto, huella, sid, "
+                    "clave_idempotencia, creada, expira) VALUES (:id, :cliente_id, :origen_id, :destino_numero, :monto_centavos, "
+                    ":concepto, :huella, :sid, :clave_idempotencia, :creada, :expira)", c)
+
+
+def operacion(con, op_id: str):
+    return con.execute("SELECT * FROM operaciones WHERE id = ?", (op_id,)).fetchone()
+
+
+def operacion_por_clave(con, cliente_id: int, clave: str):
+    return con.execute("SELECT * FROM operaciones WHERE cliente_id = ? AND clave_idempotencia = ?", (cliente_id, clave)).fetchone()
+
+
+def cambiar_estado(con, op_id: str, estado: str, transferencia_id: int | None = None) -> bool:
+    """Transición atómica desde 'pendiente': evita que dos confirmaciones simultáneas ejecuten la misma operación."""
+    with con:
+        cur = con.execute("UPDATE operaciones SET estado = ?, transferencia_id = ? WHERE id = ? AND estado = 'pendiente'",
+                          (estado, transferencia_id, op_id))
+    return cur.rowcount == 1
+
+
+def cambiar_estado_forzado(con, op_id: str, estado: str) -> None:
+    with con:
+        con.execute("UPDATE operaciones SET estado = ? WHERE id = ?", (estado, op_id))

@@ -1,0 +1,24 @@
+# Trazabilidad riesgo → control → prueba de efectividad. scripts/efectividad.py evalúa cada evidencia con los
+# resultados de la misma ejecución del pipeline: la línea base v1.0 debe reproducir el riesgo y la v2.0 debe
+# demostrar que el control lo detiene. Un riesgo se considera mitigado solo si todas sus evidencias lo confirman.
+riesgos:
+  R-01: {control: "cuenta_propia() y operacion_propia(); 404 uniforme", evidencias: [{caso: [CA-03, CA-15]}, {pytest: [test_bola_, test_operacion_de_otro_cliente, test_h01_]}, {semgrep: [py-ruta-cuenta-sin-verificar-propiedad]}]}
+  R-02: {control: "tamano 1..50; PV-01", evidencias: [{caso: [CA-04]}, {pytest: [test_paginacion_acotada, test_h02_]}, {semgrep: [py-paginacion-sin-limite]}]}
+  R-03: {control: "exigir_rol('operador')", evidencias: [{caso: [CA-06]}, {pytest: [test_admin_requiere_operador, test_h03_]}, {semgrep: [py-ruta-admin-sin-rol]}]}
+  R-04: {control: "step-up acr=2, beneficiarios con MFA y enfriamiento, límite por operación, segunda confirmación con huella", evidencias: [{caso: [CA-02, CA-09, CA-10, CA-11, CA-12, CA-13, CA-16]}, {pytest: [test_sin_mfa_al_confirmar, test_destino_no_registrado, test_registro_de_beneficiario_exige_mfa, test_beneficiario_nuevo_en_enfriamiento, test_limite_por_operacion, test_operacion_alterada, test_reenvio_de_confirmacion, test_confirmacion_desde_otra_sesion, test_operacion_expirada, test_h04_]}, {flujos: [TL-02, TL-03, TL-04]}]}
+  R-05: {control: "bloqueo temporal del IdP; limitación de tasa", evidencias: [{caso: [CA-01, CA-01b]}]}
+  R-06: {control: "cliente público sin secreto; ROPC deshabilitado; PV-03", evidencias: [{caso: [CA-05c]}, {semgrep: [kt-secreto-oauth-embebido, kt-flujo-password-ropc]}]}
+  R-07: {control: "PKCE S256 obligatorio", evidencias: [{caso: [CA-05a, CA-05b]}, {flujos: [TL-01]}]}
+  R-08: {control: "Keystore AES-GCM con biometría; sin copia de seguridad", evidencias: [{semgrep: [kt-token-en-sharedpreferences]}, {mobsf: ["allowBackup"]}]}
+  R-09: {control: "TLS 1.3, sin texto en claro, fijación SPKI", evidencias: [{semgrep: [kt-trustmanager-acepta-todo, kt-hostname-verifier-permisivo]}, {mobsf: ["clear text traffic", "user installed certificates"]}, {mobsf_seguro: ["certificate pinning"]}]}
+  R-10: {control: "R8, versión no depurable, clave de publicación", evidencias: [{mobsf: ["debug certificate", "debuggable"]}]}
+  R-11: {control: "sin componentes exportados; consultas parametrizadas", evidencias: [{mobsf: ["SoporteActivity", "ExportProvider", "raw SQL"]}, {semgrep: [kt-sql-concatenado]}]}
+  R-12: {control: "sin registro de secretos; R8 elimina Log.d/i/v", evidencias: [{semgrep: [kt-registro-de-secretos]}]}
+  R-13: {control: "captura de PyJWTError", evidencias: [{caso: [CA-07]}, {pytest: [test_token_invalido_devuelve_401_y_no_500, test_autenticacion_invalida]}]}
+  R-14: {control: "WAF en modo de bloqueo + validación en la API", evidencias: [{waf: 7}]}
+  R-15: {control: "Terraform por capas con KMS e IAM mínimo", evidencias: [{checkov: [CKV_AWS_24, CKV_AWS_260, CKV_AWS_17, CKV_AWS_16, CKV_AWS_20, CKV_AWS_355, CKV_AWS_2]}]}
+  R-16: {control: "eventos JSON y correlación", evidencias: [{alertas: [R-01, R-02, R-03, R-05, R-06, R-08, R-09, R-10]}]}
+  R-17: {control: "dependencias fijadas con hash; SCA", evidencias: [{pip_audit: 0}]}
+  R-18: {control: "Multi-AZ y respaldos (transferido al proveedor)", evidencias: [{checkov_pasa: [CKV_AWS_157, CKV_AWS_133]}]}
+  R-19: {control: "detección de root/depurador (residual aceptado)", evidencias: [{mobsf_seguro: ["root detection"]}]}
+  R-20: {control: "la consulta sin autenticación no existe", evidencias: [{pytest: [test_todos_los_endpoints_de_negocio_exigen_token]}]}

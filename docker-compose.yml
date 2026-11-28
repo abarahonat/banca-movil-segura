@@ -30,6 +30,9 @@ services:
       OIDC_AUDIENCE: api-banca
       OIDC_JWKS_URL: http://keycloak:8080/realms/atitlan/protocol/openid-connect/certs
       LIMITE_MFA: ${LIMITE_MFA:-5000}
+      # Valores de laboratorio para ejecutar toda la batería en minutos (producción: límite diario Q20,000; suspensión 900 s).
+      LIMITE_DIARIO: "50000"
+      BLOQUEO_SEG: "60"
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]

@@ -22,3 +22,11 @@ def exigir_rol(request: Request, usuario, rol: str) -> None:
 def cuenta_propia(request: Request, usuario, cuenta) -> None:
     if cuenta is None or usuario.cliente_id is None or cuenta["cliente_id"] != usuario.cliente_id:
         _denegar(request, usuario, "cuenta_ajena", NO_ENCONTRADA, cuenta_id=cuenta["id"] if cuenta else None)
+
+
+OPERACION_NO_ENCONTRADA = HTTPException(status.HTTP_404_NOT_FOUND, "Operación no encontrada")
+
+
+def operacion_propia(request: Request, usuario, op) -> None:
+    if op is None or op["cliente_id"] != usuario.cliente_id:
+        _denegar(request, usuario, "operacion_ajena", OPERACION_NO_ENCONTRADA, operacion=op["id"] if op else None)

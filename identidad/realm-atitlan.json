@@ -23,12 +23,25 @@
   "passwordPolicy": "length(12) and upperCase(1) and lowerCase(1) and digits(1) and specialChars(1) and notUsername(undefined) and passwordHistory(5)",
   "eventsEnabled": true,
   "eventsExpiration": 86400,
-  "enabledEventTypes": ["LOGIN", "LOGIN_ERROR", "CODE_TO_TOKEN", "CODE_TO_TOKEN_ERROR", "REFRESH_TOKEN_ERROR", "LOGOUT"],
+  "enabledEventTypes": [
+    "LOGIN",
+    "LOGIN_ERROR",
+    "CODE_TO_TOKEN",
+    "CODE_TO_TOKEN_ERROR",
+    "REFRESH_TOKEN_ERROR",
+    "LOGOUT"
+  ],
   "adminEventsEnabled": true,
   "roles": {
     "realm": [
-      {"name": "cliente", "description": "Cliente de banca móvil"},
-      {"name": "operador", "description": "Personal de operaciones del banco"}
+      {
+        "name": "cliente",
+        "description": "Cliente de banca móvil"
+      },
+      {
+        "name": "operador",
+        "description": "Personal de operaciones del banco"
+      }
     ]
   },
   "clients": [
@@ -42,30 +55,222 @@
       "implicitFlowEnabled": false,
       "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": false,
-      "redirectUris": ["gt.atitlan.movil:/oauth2redirect"],
+      "redirectUris": [
+        "gt.atitlan.movil:/oauth2redirect"
+      ],
       "webOrigins": [],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "gt.atitlan.movil:/logout"
+        "post.logout.redirect.uris": "gt.atitlan.movil:/logout",
+        "acr.loa.map": "{\"1\": 1, \"2\": 2}",
+        "minimum.acr.value": "1"
       },
-      "defaultClientScopes": ["profile", "roles", "acr", "basic"],
+      "defaultClientScopes": [
+        "profile",
+        "roles",
+        "acr",
+        "basic"
+      ],
       "optionalClientScopes": [],
       "protocolMappers": [
         {
           "name": "audiencia-api-banca",
           "protocol": "openid-connect",
           "protocolMapper": "oidc-audience-mapper",
-          "config": {"included.custom.audience": "api-banca", "access.token.claim": "true", "id.token.claim": "false"}
+          "config": {
+            "included.custom.audience": "api-banca",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
         }
       ]
     }
   ],
   "users": [
-    {"username": "ana", "enabled": true, "firstName": "Ana", "lastName": "Pérez", "email": "ana@atitlan.lab", "emailVerified": true,
-     "credentials": [{"type": "password", "value": "Lab-Ana-2026!", "temporary": false}], "realmRoles": ["cliente"]},
-    {"username": "bruno", "enabled": true, "firstName": "Bruno", "lastName": "Estrada", "email": "bruno@atitlan.lab", "emailVerified": true,
-     "credentials": [{"type": "password", "value": "Lab-Bruno-2026!", "temporary": false}], "realmRoles": ["cliente"]},
-    {"username": "carla", "enabled": true, "firstName": "Carla", "lastName": "Méndez", "email": "carla@atitlan.lab", "emailVerified": true,
-     "credentials": [{"type": "password", "value": "Lab-Carla-2026!", "temporary": false}], "realmRoles": ["cliente", "operador"]}
+    {
+      "username": "ana",
+      "enabled": true,
+      "firstName": "Ana",
+      "lastName": "Pérez",
+      "email": "ana@atitlan.lab",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Lab-Ana-2026!",
+          "temporary": false
+        },
+        {
+          "type": "otp",
+          "userLabel": "Autenticador del laboratorio",
+          "secretData": "{\"value\": \"SOBQPTQNMUZI6F2FXXWDY2LUVKS4LJZU\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\", \"secretEncoding\": \"BASE32\"}"
+        }
+      ],
+      "realmRoles": [
+        "cliente"
+      ]
+    },
+    {
+      "username": "bruno",
+      "enabled": true,
+      "firstName": "Bruno",
+      "lastName": "Estrada",
+      "email": "bruno@atitlan.lab",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Lab-Bruno-2026!",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "cliente"
+      ]
+    },
+    {
+      "username": "carla",
+      "enabled": true,
+      "firstName": "Carla",
+      "lastName": "Méndez",
+      "email": "carla@atitlan.lab",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Lab-Carla-2026!",
+          "temporary": false
+        },
+        {
+          "type": "otp",
+          "userLabel": "Autenticador del laboratorio",
+          "secretData": "{\"value\": \"FGFKGXC7OPL5EYWN6BNWTRDCX3YYOT5A\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\", \"secretEncoding\": \"BASE32\"}"
+        }
+      ],
+      "realmRoles": [
+        "cliente",
+        "operador"
+      ]
+    }
+  ],
+  "otpPolicyType": "totp",
+  "otpPolicyAlgorithm": "HmacSHA1",
+  "otpPolicyDigits": 6,
+  "otpPolicyPeriod": 30,
+  "otpPolicyCodeReusable": false,
+  "browserFlow": "navegador-step-up",
+  "authenticationFlows": [
+    {
+      "alias": "navegador-step-up",
+      "description": "Inicio de sesión por niveles: LoA 1 contraseña, LoA 2 contraseña + TOTP",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-cookie",
+          "authenticatorFlow": false,
+          "requirement": "ALTERNATIVE",
+          "priority": 10,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticatorFlow": true,
+          "flowAlias": "step-up-formularios",
+          "requirement": "ALTERNATIVE",
+          "priority": 20,
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "alias": "step-up-formularios",
+      "description": "",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticatorFlow": true,
+          "flowAlias": "nivel-1",
+          "requirement": "CONDITIONAL",
+          "priority": 10,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticatorFlow": true,
+          "flowAlias": "nivel-2",
+          "requirement": "CONDITIONAL",
+          "priority": 20,
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "alias": "nivel-1",
+      "description": "LoA 1: usuario y contraseña",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "conditional-level-of-authentication",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "userSetupAllowed": false,
+          "authenticatorConfig": "loa-1"
+        },
+        {
+          "authenticator": "auth-username-password-form",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 20,
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "alias": "nivel-2",
+      "description": "LoA 2: segundo factor TOTP",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "conditional-level-of-authentication",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "userSetupAllowed": false,
+          "authenticatorConfig": "loa-2"
+        },
+        {
+          "authenticator": "auth-otp-form",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 20,
+          "userSetupAllowed": false
+        }
+      ]
+    }
+  ],
+  "authenticatorConfig": [
+    {
+      "alias": "loa-1",
+      "config": {
+        "loa-condition-level": "1",
+        "loa-max-age": "36000"
+      }
+    },
+    {
+      "alias": "loa-2",
+      "config": {
+        "loa-condition-level": "2",
+        "loa-max-age": "0"
+      }
+    }
   ]
 }
