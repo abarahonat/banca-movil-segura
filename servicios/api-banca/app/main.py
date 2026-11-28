@@ -3,6 +3,7 @@ import logging
 import uuid
 
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from . import config, db
@@ -33,6 +34,12 @@ def create_app(settings=None, routers=None) -> FastAPI:
                              "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
                              "X-Frame-Options": "DENY"})
         return resp
+
+    @app.exception_handler(RequestValidationError)
+    async def entrada_invalida(request: Request, exc: RequestValidationError):
+        # No se refleja el valor recibido (Pydantic lo incluye en "input"): evita eco de datos y oráculos de respuesta.
+        errores = [{"loc": list(e["loc"]), "msg": e["msg"], "type": e["type"]} for e in exc.errors()]
+        return JSONResponse({"detail": errores}, status_code=422)
 
     @app.get("/salud", tags=["operación"])
     def salud():

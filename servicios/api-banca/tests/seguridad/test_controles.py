@@ -86,6 +86,13 @@ def test_entrada_inesperada(client, cuerpo, campo):
     assert r.status_code == 422 and any(campo in map(str, e["loc"]) for e in r.json()["detail"])
 
 
+def test_error_de_validacion_no_refleja_la_entrada(client):
+    carga = "ATL-1' OR '1'='1"
+    r = client.post("/v1/transferencias", headers={**h("ana"), "Idempotency-Key": _clave()},
+                    json={"cuenta_origen_id": 1, "cuenta_destino": carga, "monto": 10, "concepto": "pago"})
+    assert r.status_code == 422 and carga not in r.text and "input" not in r.json()["detail"][0]
+
+
 def test_sin_clave_idempotencia(client):
     r = client.post("/v1/transferencias", headers=h("ana"),
                     json={"cuenta_origen_id": 1, "cuenta_destino": "ATL-2002-0001", "monto": 10, "concepto": "pago"})

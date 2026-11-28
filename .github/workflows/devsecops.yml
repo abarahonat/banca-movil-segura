@@ -164,13 +164,19 @@ jobs:
           sed -i "s|@PIN_PRIMARIO@|$(cat gateway/certs/pin.txt)|; s|@PIN_RESPALDO@|$(cat gateway/certs/pin-respaldo.txt)|" $nsc
           mkdir -p movil/app/src/segura/res/raw && cp gateway/certs/ca.crt movil/app/src/segura/res/raw/lab_ca.crt
           grep -A3 "<pin-set" $nsc
-      - name: Compilar v1.0 (vulnerableDebug) y v2.0 (seguraRelease con R8)
+      - name: Compilar v1.0 (vulnerableDebug) y v2.0 (seguraRelease con R8 y clave de publicación)
         run: |
+          export FIRMA_CLAVE=$(openssl rand -hex 24); echo "::add-mask::$FIRMA_CLAVE"
+          export FIRMA_KEYSTORE=$RUNNER_TEMP/publicacion.p12
+          keytool -genkeypair -storetype PKCS12 -keystore "$FIRMA_KEYSTORE" -storepass "$FIRMA_CLAVE" -keypass "$FIRMA_CLAVE" \
+            -alias atitlan -keyalg EC -groupname secp256r1 -validity 9125 -dname "CN=Banco Atitlan (laboratorio), O=Banco Atitlan, C=GT" > /dev/null
           gradle -p movil --no-daemon :app:assembleVulnerableDebug :app:assembleSeguraRelease
           mkdir -p apks
           cp movil/app/build/outputs/apk/vulnerable/debug/app-vulnerable-debug.apk apks/atitlan-v1.0.apk
           cp movil/app/build/outputs/apk/segura/release/app-segura-release.apk apks/atitlan-v2.0.apk
           ls -l apks && sha256sum apks/*.apk
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          for v in 1.0 2.0; do echo "== Firma v$v"; $BT/apksigner verify --print-certs apks/atitlan-v$v.apk | grep -E "Signer #1 certificate DN|SHA-256"; done
       - name: Evidencia de ofuscación R8 (clases de v2.0)
         run: |
           unzip -l apks/atitlan-v1.0.apk | grep -c "classes.*dex" || true
@@ -178,7 +184,8 @@ jobs:
           for v in 1.0 2.0; do echo "== v$v"; $BT/aapt dump badging apks/atitlan-v$v.apk | grep -E "package:|application-debuggable|sdkVersion|targetSdk" ; done
           AA="$ANDROID_HOME"/cmdline-tools/latest/bin/apkanalyzer
           echo "== v1.0: clases propias con nombres originales"; $AA dex packages apks/atitlan-v1.0.apk | grep -E "^C .*gt\.atitlan\.movil\." | awk '{print $NF}' | head -12
-          echo "== v2.0: referencias a gt.atitlan tras R8: $($AA dex packages apks/atitlan-v2.0.apk | grep -c 'gt\.atitlan' || true)"
+          echo "== v2.0: clases que conservan el nombre gt.atitlan tras R8 (componentes declarados en el manifiesto)"
+          $AA dex packages apks/atitlan-v2.0.apk | grep -E "^C .*gt\.atitlan" | awk '{print $NF}' || true
           echo "== v2.0: muestra de clases reempaquetadas por R8"; $AA dex packages apks/atitlan-v2.0.apk | grep -E "^C " | awk '{print $NF}' | grep -vE "^(androidx|kotlin|okhttp3|okio|net\.openid|android)\." | head -12
           echo "== Clases totales: v1.0=$($AA dex packages apks/atitlan-v1.0.apk | grep -c '^C ') v2.0=$($AA dex packages apks/atitlan-v2.0.apk | grep -c '^C ')"
       - name: Árbol de dependencias bloqueado (gradle.lockfile) y SCA con Trivy
@@ -188,7 +195,10 @@ jobs:
           echo "${TRIVY_SHA256}  trivy.tgz" | sha256sum -c -
           tar -xzf trivy.tgz trivy && sudo mv trivy /usr/local/bin/
           echo "Componentes en el lockfile: $(grep -c '=' movil/app/gradle.lockfile)"
+          grep -E "^(net.openid|com.squareup|androidx.biometric|androidx.appcompat:appcompat:|org.jetbrains.kotlin:kotlin-stdlib:)" movil/app/gradle.lockfile
           trivy fs --scanners vuln --format table --severity CRITICAL,HIGH,MEDIUM movil/app/gradle.lockfile
+          trivy fs --scanners vuln --format json -o /tmp/trivy-movil.json movil/app/gradle.lockfile
+          python3 -c "import json;d=json.load(open('/tmp/trivy-movil.json'));v=[x for r in d.get('Results',[]) for x in r.get('Vulnerabilities') or []];print(f'Trivy (dependencias del APK): {len(v)} vulnerabilidad(es) conocida(s)')"
           trivy fs --scanners vuln --severity CRITICAL --exit-code 1 --quiet movil/app/gradle.lockfile
       - name: MobSF (análisis estático de ambos APK; BLOQUEANTE si v2.0 tiene hallazgos altos)
         run: |

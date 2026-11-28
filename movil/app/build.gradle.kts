@@ -33,13 +33,26 @@ android {
         }
     }
 
+    signingConfigs {
+        // Clave de publicación: en CI se genera un almacén efímero; en producción se custodia en un HSM/secreto
+        // del pipeline y Google Play App Signing conserva la clave de firma final.
+        create("publicacion") {
+            System.getenv("FIRMA_KEYSTORE")?.let {
+                storeFile = file(it)
+                storePassword = System.getenv("FIRMA_CLAVE")
+                keyAlias = "atitlan"
+                keyPassword = System.getenv("FIRMA_CLAVE")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Laboratorio: se firma con la clave de depuración; en producción se usa Play App Signing.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (System.getenv("FIRMA_KEYSTORE") != null) signingConfigs.getByName("publicacion")
+                            else signingConfigs.getByName("debug")
         }
     }
 
