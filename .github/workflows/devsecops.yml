@@ -176,7 +176,7 @@ jobs:
           cp movil/app/build/outputs/apk/segura/release/app-segura-release.apk apks/atitlan-v2.0.apk
           ls -l apks && sha256sum apks/*.apk
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
-          for v in 1.0 2.0; do echo "== Firma v$v"; $BT/apksigner verify --print-certs apks/atitlan-v$v.apk | grep -E "Signer #1 certificate DN|SHA-256"; done
+          for v in 1.0 2.0; do echo "== Firma v$v"; $BT/apksigner verify --print-certs apks/atitlan-v$v.apk | grep -E "certificate DN|certificate SHA-256"; done
       - name: Evidencia de ofuscación R8 (clases de v2.0)
         run: |
           unzip -l apks/atitlan-v1.0.apk | grep -c "classes.*dex" || true
