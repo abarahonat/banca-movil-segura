@@ -54,7 +54,9 @@ android {
     }
 }
 
-dependencyLocking { lockAllConfigurations() }
+// Se bloquean (y se auditan con SCA) las dependencias que viajan dentro del APK.
+configurations.matching { it.name.endsWith("RuntimeClasspath") && !it.name.contains("UnitTest") && !it.name.contains("AndroidTest") }
+    .configureEach { resolutionStrategy.activateDependencyLocking() }
 
 dependencies {
     implementation("androidx.core:core-ktx:1.13.1")

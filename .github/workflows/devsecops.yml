@@ -176,8 +176,11 @@ jobs:
           unzip -l apks/atitlan-v1.0.apk | grep -c "classes.*dex" || true
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
           for v in 1.0 2.0; do echo "== v$v"; $BT/aapt dump badging apks/atitlan-v$v.apk | grep -E "package:|application-debuggable|sdkVersion|targetSdk" ; done
-          "$ANDROID_HOME"/cmdline-tools/latest/bin/apkanalyzer dex packages apks/atitlan-v2.0.apk | grep -E "^C .*gt\.atitlan|^P .* gt\." | head -15 || true
-          "$ANDROID_HOME"/cmdline-tools/latest/bin/apkanalyzer dex packages apks/atitlan-v1.0.apk | grep -E "^C .*gt\.atitlan\.movil\." | head -15 || true
+          AA="$ANDROID_HOME"/cmdline-tools/latest/bin/apkanalyzer
+          echo "== v1.0: clases propias con nombres originales"; $AA dex packages apks/atitlan-v1.0.apk | grep -E "^C .*gt\.atitlan\.movil\." | awk '{print $NF}' | head -12
+          echo "== v2.0: referencias a gt.atitlan tras R8: $($AA dex packages apks/atitlan-v2.0.apk | grep -c 'gt\.atitlan' || true)"
+          echo "== v2.0: muestra de clases reempaquetadas por R8"; $AA dex packages apks/atitlan-v2.0.apk | grep -E "^C " | awk '{print $NF}' | grep -vE "^(androidx|kotlin|okhttp3|okio|net\.openid|android)\." | head -12
+          echo "== Clases totales: v1.0=$($AA dex packages apks/atitlan-v1.0.apk | grep -c '^C ') v2.0=$($AA dex packages apks/atitlan-v2.0.apk | grep -c '^C ')"
       - name: Árbol de dependencias bloqueado (gradle.lockfile) y SCA con Trivy
         run: |
           gradle -p movil --no-daemon :app:dependencies --write-locks > /dev/null
@@ -298,7 +301,7 @@ jobs:
       - name: Desplegar laboratorio (${{ matrix.variante }})
         run: |
           pip install -q requests pyjwt pyyaml
-          echo "KC_ADMIN_PASSWORD=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
+          pw=$(openssl rand -hex 24); echo "::add-mask::$pw"; echo "KC_ADMIN_PASSWORD=$pw" >> "$GITHUB_ENV"
           if [ "${{ matrix.variante }}" = base ]; then
             python scripts/realm_inseguro.py identidad/realm-atitlan.json /tmp/realm-v1.json
             echo "REALM_FILE=/tmp/realm-v1.json" >> "$GITHUB_ENV"
@@ -350,6 +353,12 @@ jobs:
         env:
           GATEWAY: https://localhost:8443
           LAB_CA: ${{ github.workspace }}/gateway/certs/ca.crt
+      - name: Triage de alertas SQLi de ZAP (reproducción de las condiciones booleanas)
+        working-directory: scripts
+        env:
+          GATEWAY: https://localhost:8443
+          LAB_CA: ${{ github.workspace }}/gateway/certs/ca.crt
+        run: python verificar_zap.py
       - name: Caja gris · casos de abuso (BLOQUEANTE en v2.0)
         working-directory: scripts
         env:
